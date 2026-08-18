@@ -1,0 +1,67 @@
+@model IEnumerable<GiveAid.Models.NGO>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "NGO Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0"><i class="bi bi-building text-teal me-2"></i>NGO Network Management</h2>
+        <p class="text-muted small mb-0">Add, edit, deactivate, or delete registered non-governmental organizations.</p>
+    </div>
+    <a class="btn btn-primary-giveaid" asp-controller="Admin" asp-action="CreateNGO">
+        <i class="bi bi-plus-circle me-1"></i> Add New NGO
+    </a>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm border overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Logo</th>
+                    <th>NGO Name</th>
+                    <th>Email / Phone</th>
+                    <th>City</th>
+                    <th>Status</th>
+                    <th>Programmes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ngo in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@(string.IsNullOrEmpty(ngo.LogoPath) ? "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=100&q=80" : ngo.LogoPath)" alt="@ngo.Name" class="rounded-circle border" style="width: 45px; height: 45px; object-fit: cover;">
+                        </td>
+                        <td><strong class="text-dark">@ngo.Name</strong></td>
+                        <td>@ngo.Email <br> <small class="text-muted">@ngo.Phone</small></td>
+                        <td>@ngo.City</td>
+                        <td>
+                            @if (ngo.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td><span class="badge bg-info text-dark">@ngo.Programmes.Count Programmes</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary me-1" asp-controller="Admin" asp-action="EditNGO" asp-route-id="@ngo.Id">
+                                Edit
+                            </a>
+                            <form asp-action="DeleteNGO" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this NGO?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@ngo.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Access Denied - Give-AID";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 text-center">
+            <div class="bg-surface p-5 rounded-4 shadow-sm border border-subtle">
+                <div class="impact-icon-wrapper mx-auto mb-3" style="width: 70px; height: 70px; background-color: var(--brand-danger-subtle); color: var(--brand-danger); font-size: 2rem;">
+                    <i class="bi bi-shield-x"></i>
+                </div>
+                <h2 class="fw-bold text-main mb-2 font-heading">Access Restricted</h2>
+                <p class="text-muted mb-4 leading-relaxed">
+                    You do not have the required administrative permissions to access this designated area. Please return to the public portal or contact system administration.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a class="btn btn-primary-giveaid btn-pill px-4" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door-fill me-1"></i> Return Home
+                    </a>
+                    <a class="btn btn-outline-giveaid btn-pill px-4" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-person-circle me-1"></i> Sign In as Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,61 @@
+@model GiveAid.Models.Programme
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Programme Participants - " + Model.Title;
+    var activeRegistrations = Model.Registrations.Where(r => r.Status != "Cancelled").ToList();
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Programmes">&larr; Back to Programmes</a>
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge bg-teal-subtle text-teal fw-bold">@Model.Category</span>
+            <h2 class="fw-bold text-dark mb-0">Participants List: @Model.Title</h2>
+            <p class="text-muted small mb-0">Registered capacity: <strong>@activeRegistrations.Count / @Model.MaxParticipants</strong> &bull; Host: @(Model.NGO?.Name ?? "NGO")</p>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm border overflow-hidden">
+    @if (!activeRegistrations.Any())
+    {
+        <div class="empty-state p-5">
+            <i class="bi bi-people empty-state-icon"></i>
+            <h5>No Registered Participants Yet</h5>
+            <p class="text-muted">No users have registered interest for this programme.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Participant Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Occupation</th>
+                        <th>City</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reg in activeRegistrations)
+                    {
+                        var u = reg.User;
+                        <tr>
+                            <td><strong class="text-dark">@(u?.FullName ?? "User")</strong></td>
+                            <td>@(u?.Email ?? "N/A")</td>
+                            <td>@(u?.PhoneNumber ?? "N/A")</td>
+                            <td>@(u?.Occupation ?? "N/A")</td>
+                            <td>@(u?.City ?? "N/A")</td>
+                            <td>@reg.RegisteredAt.ToString("MMM dd, yyyy HH:mm")</td>
+                            <td><span class="badge bg-success">@reg.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

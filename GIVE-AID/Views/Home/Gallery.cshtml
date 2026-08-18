@@ -1,0 +1,65 @@
+@model IEnumerable<GiveAid.Models.GalleryImage>
+@{
+    ViewData["Title"] = "Impact & Field Gallery - Give-AID";
+    var selectedCategory = ViewBag.SelectedCategory as string ?? "All";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Documentary Impact &bull; Frontline Field Operations</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Impact &amp; Field <span class="text-primary">Gallery</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle">
+            Moments of resilience, emergency disaster response, child education, healthcare camps, and community rebuilding captured in the field.
+        </p>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <!-- Filter Buttons -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        <a class="btn @(selectedCategory == "All" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-pill px-4" asp-controller="Home" asp-action="Gallery" asp-route-category="All">All Images</a>
+        @foreach (var cat in categories)
+        {
+            <a class="btn @(selectedCategory == cat ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-pill px-4" asp-controller="Home" asp-action="Gallery" asp-route-category="@cat">@cat</a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-5">
+            <i class="bi bi-images empty-state-icon"></i>
+            <h4 class="fw-bold text-main font-heading">No Images Found</h4>
+            <p class="text-muted">No gallery entries match the selected category filter.</p>
+            <a class="btn btn-outline-giveaid btn-pill px-4 mt-2" asp-controller="Home" asp-action="Gallery" asp-route-category="All">View All Images</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var img in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="giveaid-card-luxury overflow-hidden h-100 d-flex flex-column">
+                        <div class="card-media-wrapper" style="height: 260px;">
+                            <img src="@(string.IsNullOrEmpty(img.ImagePath) ? "/images/placeholder.svg" : img.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@img.Title">
+                            <span class="card-badge-floating">@img.Category</span>
+                        </div>
+                        <div class="card-body-luxury flex-grow-1">
+                            <h5 class="card-title-luxury mb-2 font-heading">@img.Title</h5>
+                            <p class="card-desc-luxury mb-0">@img.Description</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

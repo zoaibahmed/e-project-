@@ -1,0 +1,68 @@
+@model IEnumerable<GiveAid.Models.Query>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Queries Management";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0"><i class="bi bi-chat-left-text text-teal me-2"></i>User Queries Management</h2>
+        <p class="text-muted small mb-0">View user query tickets, update status, and post administrative responses.</p>
+    </div>
+</div>
+
+<!-- Status Filter Tabs -->
+<div class="d-flex gap-2 mb-4">
+    <a class="btn @(selectedStatus == "All" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="All">All Tickets</a>
+    <a class="btn @(selectedStatus == "Open" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Open">Open</a>
+    <a class="btn @(selectedStatus == "In Progress" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="In Progress">In Progress</a>
+    <a class="btn @(selectedStatus == "Replied" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Replied">Replied</a>
+    <a class="btn @(selectedStatus == "Closed" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Closed">Closed</a>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm border overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>User</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Date Raised</th>
+                    <th>Replies</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in Model)
+                {
+                    string badgeClass = q.Status switch
+                    {
+                        "Replied" => "bg-success",
+                        "In Progress" => "bg-info text-dark",
+                        "Closed" => "bg-secondary",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td><code class="fw-bold">#QRY-@q.Id.ToString("D4")</code></td>
+                        <td><strong class="text-dark">@(q.User?.FullName ?? "User")</strong><br><small class="text-muted">@(q.User?.Email)</small></td>
+                        <td>@q.Subject</td>
+                        <td><span class="badge bg-teal-subtle text-teal">@q.Category</span></td>
+                        <td><span class="badge @badgeClass">@q.Status</span></td>
+                        <td>@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                        <td><span class="badge bg-light text-dark border">@q.Replies.Count</span></td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary rounded-pill" asp-controller="Admin" asp-action="QueryDetails" asp-route-id="@q.Id">
+                                Reply &amp; Manage
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

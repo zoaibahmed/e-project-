@@ -1,0 +1,86 @@
+@model GiveAid.Models.Programme
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Programme";
+    var ngos = ViewBag.NGOs as List<GiveAid.Models.NGO> ?? new List<GiveAid.Models.NGO>();
+    var categories = ViewBag.Categories as string[] ?? new string[0];
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Programmes">&larr; Back to Programmes</a>
+    <h2 class="fw-bold text-dark mb-0">Add New Welfare Programme</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="CreateProgramme" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-semibold">Programme Title *</label>
+                <input asp-for="Title" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="NGOId" class="form-label fw-semibold">NGO Host Partner *</label>
+                <select asp-for="NGOId" class="form-select" required>
+                    @foreach (var n in ngos)
+                    {
+                        <option value="@n.Id">@n.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label fw-semibold">Category *</label>
+                <select asp-for="Category" class="form-select" required>
+                    @foreach (var c in categories)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="MaxParticipants" class="form-label fw-semibold">Max Participants *</label>
+                <input asp-for="MaxParticipants" type="number" min="1" class="form-control" value="100" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="StartDate" class="form-label fw-semibold">Start Date &amp; Time *</label>
+                <input asp-for="StartDate" type="datetime-local" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="EndDate" class="form-label fw-semibold">End Date &amp; Time *</label>
+                <input asp-for="EndDate" type="datetime-local" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Location" class="form-label fw-semibold">Location / Address *</label>
+                <input asp-for="Location" class="form-control" placeholder="Community Center, City" required />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Upload Banner Image</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold">Description *</label>
+                <textarea asp-for="Description" class="form-control" rows="4" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="activeCheck" checked>
+                    <label class="form-check-label fw-semibold" for="activeCheck">Active Status</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Create Programme</button>
+            </div>
+        </div>
+    </form>
+</div>

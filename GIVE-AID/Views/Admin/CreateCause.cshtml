@@ -1,0 +1,60 @@
+@model GiveAid.Models.Cause
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Cause";
+    var categories = ViewBag.Categories as string[] ?? new string[0];
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Causes">&larr; Back to Causes</a>
+    <h2 class="fw-bold text-dark mb-0">Add New Welfare Cause</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="CreateCause" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label fw-semibold">Cause Title *</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label fw-semibold">Category *</label>
+                <select asp-for="Category" class="form-select" required>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat">@cat</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="GoalAmount" class="form-label fw-semibold">Goal Target Amount ($) *</label>
+                <input asp-for="GoalAmount" type="number" min="1" step="1" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Upload Cover Image</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold">Description *</label>
+                <textarea asp-for="Description" class="form-control" rows="4" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="activeCheck" checked>
+                    <label class="form-check-label fw-semibold" for="activeCheck">Active Status</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Create Cause</button>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,426 @@
+@model GiveAid.ViewModels.DonateViewModel
+@{
+    bool isSpecificCause = Model.Cause != null;
+    ViewData["Title"] = isSpecificCause ? $"Support {Model.Cause.Name} - Give-AID" : "Welfare Causes - Give-AID";
+    string heroBg = isSpecificCause && !string.IsNullOrEmpty(Model.Cause.ImagePath) 
+        ? Model.Cause.ImagePath 
+        : "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=85";
+}
+
+<!-- 1. Cinematic Grand Page Hero Section -->
+<section class="page-hero-cinematic text-center">
+    <img src="@heroBg" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=85';" alt="Welfare Causes" class="page-hero-bg">
+    <div class="page-hero-scrim"></div>
+
+    <div class="container page-hero-content">
+        <div class="hero-beacon-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            @if (isSpecificCause)
+            {
+                <span>Urgent Field Appeal &bull; Direct NGO Allocation &bull; 100% Disbursal</span>
+            }
+            else
+            {
+                <span>Verified 501(c)(3) Relief Initiatives &bull; 100% Direct Disbursal &bull; Tax Deductible</span>
+            }
+        </div>
+
+        @if (isSpecificCause)
+        {
+            <div class="mb-3">
+                <span class="badge badge-accent-solid fs-6 px-3 py-1 text-uppercase">@Model.Cause.Category Relief</span>
+            </div>
+            <h1 class="page-hero-title">
+                Support: <span class="hero-highlight-amber">@Model.Cause.Name</span>
+            </h1>
+            <p class="page-hero-subtitle">
+                @Model.Cause.Description
+            </p>
+        }
+        else
+        {
+            <h1 class="page-hero-title">
+                Support a Life-Changing <span class="hero-highlight-amber">Welfare Cause</span>
+            </h1>
+            <p class="page-hero-subtitle">
+                100% of your tax-deductible contribution goes directly toward frontline emergency relief, child literacy, healthcare clinics, and community rebuilding.
+            </p>
+        }
+
+        <!-- Quick Trust Badges -->
+        <div class="hero-trust-seals justify-content-center mt-4">
+            <span><i class="bi bi-shield-check text-success me-1"></i>256-Bit SSL Encrypted</span>
+            <span><i class="bi bi-file-earmark-pdf-fill text-warning me-1"></i>Instant PDF Tax Receipt</span>
+            <span><i class="bi bi-patch-check-fill text-primary me-1"></i>100% Direct Field Allocation</span>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    @if (isSpecificCause)
+    {
+        <!-- Split View for Specific Cause -->
+        <div class="row g-5 align-items-start">
+            <!-- Left: Cause Spotlight & Progress Overview -->
+            <div class="col-lg-6">
+                <div class="giveaid-card-luxury overflow-hidden mb-4">
+                    <div class="card-media-wrapper" style="height: 320px;">
+                        <img src="@(string.IsNullOrEmpty(Model.Cause.ImagePath) ? "/images/placeholder.svg" : Model.Cause.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@Model.Cause.Name">
+                        <span class="card-badge-floating">@Model.Cause.Category</span>
+                        <span class="card-status-pill"><i class="bi bi-lightning-fill"></i> Urgent Appeal</span>
+                    </div>
+                    <div class="card-body-luxury p-4">
+                        <h3 class="fw-bold text-main font-heading mb-2">@Model.Cause.Name</h3>
+                        <p class="text-muted leading-relaxed mb-4">@Model.Cause.Description</p>
+
+                        <!-- Funding Progress -->
+                        <div class="p-4 bg-surface-elevated rounded-3 border border-subtle mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-main fw-bold">Raised: <strong class="text-success fs-5">$@Model.Cause.AmountRaised.ToString("N0")</strong></span>
+                                <span class="text-muted">Target: $@Model.Cause.GoalAmount.ToString("N0")</span>
+                            </div>
+                            <div class="card-progress-bar-luxury mb-2" style="height: 9px;">
+                                <div class="progress-fill" style="width: @Model.Cause.ProgressPercentage%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Direct NGO Ledger</span>
+                                <span class="fw-bold text-main">@Model.Cause.ProgressPercentage% Funded</span>
+                            </div>
+                        </div>
+
+                        <!-- Impact Milestones -->
+                        <h5 class="fw-bold text-main font-heading mb-3"><i class="bi bi-gift-fill text-primary me-2"></i>How Your Contribution Helps</h5>
+                        <div class="d-flex flex-column gap-2 mb-4">
+                            <div class="p-3 bg-surface border border-subtle rounded-3 d-flex align-items-center gap-3">
+                                <span class="badge badge-accent-solid fs-6 fw-bold">$25</span>
+                                <span class="text-muted small">Provides emergency nutrition packs &amp; clean drinking water for a family.</span>
+                            </div>
+                            <div class="p-3 bg-surface border border-subtle rounded-3 d-flex align-items-center gap-3">
+                                <span class="badge badge-accent-solid fs-6 fw-bold">$50</span>
+                                <span class="text-muted small">Funds life-saving pediatric medicine and emergency first-aid kits.</span>
+                            </div>
+                            <div class="p-3 bg-surface border border-subtle rounded-3 d-flex align-items-center gap-3">
+                                <span class="badge badge-accent-solid fs-6 fw-bold">$100</span>
+                                <span class="text-muted small">Covers school supplies, books, and literacy support for underprivileged children.</span>
+                            </div>
+                            <div class="p-3 bg-surface border border-subtle rounded-3 d-flex align-items-center gap-3">
+                                <span class="badge badge-accent-solid fs-6 fw-bold">$250</span>
+                                <span class="text-muted small">Supplies family emergency shelter materials and winterization packages.</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 text-muted small p-3 bg-surface-elevated rounded-3 border border-subtle">
+                            <i class="bi bi-shield-check text-success fs-4"></i>
+                            <span>All donations are 501(c)(3) tax deductible. Official PDF receipt generated immediately.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <a class="btn btn-outline-giveaid btn-pill" asp-controller="Donate" asp-action="Index">
+                        &larr; Browse All Welfare Causes
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Direct Donation Checkout Form -->
+            <div class="col-lg-6">
+                <div class="bg-surface p-4 p-md-5 rounded-4 shadow border border-subtle sticky-top" style="top: 95px;">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
+                        <div class="brand-icon-box" style="width: 46px; height: 46px;">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-main mb-0 font-heading">Complete Your Donation</h3>
+                            <small class="text-muted">Direct allocation to: <strong>@Model.Cause.Name</strong></small>
+                        </div>
+                    </div>
+
+                    <form asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="CauseId" value="@Model.Cause.Id" />
+
+                        <!-- Preset Amount Selector -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-main">Select Contribution Amount *</label>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 25 ? "active btn-accent-giveaid" : "")" data-amount="25">$25</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 50 ? "active btn-accent-giveaid" : "")" data-amount="50">$50</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 100 ? "active btn-accent-giveaid" : "")" data-amount="100">$100</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 250 ? "active btn-accent-giveaid" : "")" data-amount="250">$250</button>
+                                </div>
+                            </div>
+
+                            <label class="form-label small text-muted fw-semibold">Or Enter Custom Dollar Amount ($ USD):</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text fw-bold text-main">$</span>
+                                <input asp-for="Amount" id="AmountInput" type="number" min="1" max="1000000" step="1" class="form-control fw-bold fs-3 text-primary" required />
+                            </div>
+                            <span asp-validation-for="Amount" class="text-danger small"></span>
+                        </div>
+
+                        <div class="p-3 bg-surface-elevated rounded-3 mb-4 border border-subtle d-flex align-items-center gap-3">
+                            <i class="bi bi-lock-fill text-success fs-3"></i>
+                            <small class="text-muted">
+                                256-Bit SSL Encrypted. Direct disbursement to field projects with instant tax certificate issued.
+                            </small>
+                        </div>
+
+                        <!-- Action Button -->
+                        <button type="submit" class="btn btn-accent-giveaid btn-lg w-100 py-3 fs-5 shadow btn-pill">
+                            <i class="bi bi-heart-fill me-2"></i> Donate to @Model.Cause.Name
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- General /Donate View: Fast Cause & Amount Selector + Filterable Grid -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
+                        <div class="brand-icon-box" style="width: 44px; height: 44px;">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-main mb-0 font-heading">Quick Donation Pledge</h3>
+                            <small class="text-muted">Choose any verified initiative and select your desired contribution amount.</small>
+                        </div>
+                    </div>
+
+                    <form asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Cause Selection -->
+                        <div class="mb-4">
+                            <label asp-for="CauseId" class="form-label fw-bold text-main">Select Welfare Initiative *</label>
+                            <select asp-for="CauseId" class="form-select form-select-lg" required>
+                                <option value="">-- Choose an initiative to fund --</option>
+                                @foreach (var cause in Model.AvailableCauses)
+                                {
+                                    <option value="@cause.Id" selected="@(Model.CauseId == cause.Id)">@cause.Name (@cause.Category) - Raised: $@cause.AmountRaised.ToString("N0") / $@cause.GoalAmount.ToString("N0")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CauseId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Preset Amount Selector -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-main">Select Donation Amount *</label>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 25 ? "active btn-accent-giveaid" : "")" data-amount="25">$25</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 50 ? "active btn-accent-giveaid" : "")" data-amount="50">$50</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 100 ? "active btn-accent-giveaid" : "")" data-amount="100">$100</button>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <button type="button" class="btn btn-outline-giveaid w-100 fw-bold btn-preset-amount @(Model.Amount == 250 ? "active btn-accent-giveaid" : "")" data-amount="250">$250</button>
+                                </div>
+                            </div>
+
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text fw-bold text-main">$</span>
+                                <input asp-for="Amount" id="AmountInput" type="number" min="1" max="1000000" step="1" class="form-control fw-bold fs-4 text-primary" required />
+                            </div>
+                            <span asp-validation-for="Amount" class="text-danger small"></span>
+                        </div>
+
+                        <div class="p-3 bg-surface-elevated rounded-3 mb-4 border border-subtle d-flex align-items-center gap-3">
+                            <i class="bi bi-shield-check text-success fs-3"></i>
+                            <small class="text-muted">
+                                Your donation is encrypted using 256-bit SSL protocols. Instant PDF tax invoice generated upon completion.
+                            </small>
+                        </div>
+
+                        <!-- Action Button -->
+                        <button type="submit" class="btn btn-accent-giveaid btn-lg w-100 py-3 fs-5 shadow btn-pill">
+                            Proceed to Payment Checkout <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Causes Interactive Grid Section -->
+        <div class="my-5">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow"><i class="bi bi-grid-fill"></i> Explore All Welfare Initiatives</span>
+                <h2 class="section-heading-editorial">Accredited Humanitarian Appeals</h2>
+                <p class="section-desc-editorial mx-auto">Explore all active community and emergency relief appeals. Filter by category or search by keyword to support the cause closest to your heart.</p>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="category-filter-bar">
+                <button type="button" class="filter-pill-btn active" data-filter="all">
+                    <i class="bi bi-collection-fill"></i> All Causes
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="children">
+                    <i class="bi bi-emoji-smile-fill"></i> Children
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="healthcare">
+                    <i class="bi bi-heart-pulse-fill"></i> Healthcare
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="education">
+                    <i class="bi bi-book-half"></i> Education
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="emergency">
+                    <i class="bi bi-lightning-charge-fill"></i> Emergency Relief
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="women">
+                    <i class="bi bi-person-heart"></i> Women
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="elderly">
+                    <i class="bi bi-person-cane"></i> Elderly
+                </button>
+                <button type="button" class="filter-pill-btn" data-filter="youth">
+                    <i class="bi bi-people-fill"></i> Youth
+                </button>
+            </div>
+
+            <!-- Live Search Bar -->
+            <div class="cause-search-box">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" id="causeLiveSearch" class="form-control form-control-lg" placeholder="Search causes by title, category, or description..." />
+            </div>
+
+            <!-- Causes Grid -->
+            <div class="row g-4" id="causesGrid">
+                @foreach (var c in Model.AvailableCauses)
+                {
+                    string cImg = string.IsNullOrEmpty(c.ImagePath) ? "/images/placeholder.svg" : c.ImagePath;
+                    <div class="col-lg-4 col-md-6 cause-grid-item" data-category="@c.Category.ToLower()" data-title="@c.Name.ToLower() @c.Category.ToLower() @c.Description.ToLower()">
+                        <div class="giveaid-card-luxury">
+                            <div class="card-media-wrapper">
+                                <img src="@cImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@c.Name">
+                                <span class="card-badge-floating">@c.Category</span>
+                                <span class="card-status-pill">@c.ProgressPercentage% Funded</span>
+                            </div>
+                            <div class="card-body-luxury">
+                                <h5 class="card-title-luxury">@c.Name</h5>
+                                <p class="card-desc-luxury">@c.Description</p>
+                                
+                                <div class="card-funding-meter">
+                                    <div class="d-flex justify-content-between small fw-bold mb-2">
+                                        <span class="text-main">Raised: <strong class="text-success">$@c.AmountRaised.ToString("N0")</strong></span>
+                                        <span class="text-muted">Goal: $@c.GoalAmount.ToString("N0")</span>
+                                    </div>
+                                    <div class="card-progress-bar-luxury">
+                                        <div class="progress-fill" style="width: @c.ProgressPercentage%"></div>
+                                    </div>
+                                </div>
+                                <a class="btn btn-accent-giveaid btn-pill w-100" asp-controller="Donate" asp-action="Index" asp-route-causeId="@c.Id">
+                                    <i class="bi bi-heart-fill me-1"></i> Support This Cause &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Empty Search Results State -->
+            <div id="causeNoResults" class="empty-state-luxury my-4" style="display: none;">
+                <div class="empty-state-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h4 class="fw-bold text-main font-heading mb-2">No Matching Welfare Causes Found</h4>
+                <p class="text-muted mb-3">Try adjusting your search query or selecting a different category filter.</p>
+                <button type="button" id="resetCauseFiltersBtn" class="btn btn-outline-giveaid btn-pill">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Preset Amount Selector
+        document.querySelectorAll('.btn-preset-amount').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.btn-preset-amount').forEach(b => b.classList.remove('active', 'btn-accent-giveaid'));
+                this.classList.add('active', 'btn-accent-giveaid');
+                const amtInput = document.getElementById('AmountInput');
+                if (amtInput) {
+                    amtInput.value = this.getAttribute('data-amount');
+                }
+            });
+        });
+
+        // Category Filter & Live Search for Causes
+        const filterBtns = document.querySelectorAll('.filter-pill-btn');
+        const searchInput = document.getElementById('causeLiveSearch');
+        const causeItems = document.querySelectorAll('.cause-grid-item');
+        const noResults = document.getElementById('causeNoResults');
+        const resetBtn = document.getElementById('resetCauseFiltersBtn');
+
+        let activeCategory = 'all';
+
+        function filterCauses() {
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            let visibleCount = 0;
+
+            causeItems.forEach(item => {
+                const itemCategory = item.getAttribute('data-category') || '';
+                const itemTitle = item.getAttribute('data-title') || '';
+
+                const matchesCategory = (activeCategory === 'all' || itemCategory.includes(activeCategory));
+                const matchesQuery = (query === '' || itemTitle.includes(query));
+
+                if (matchesCategory && matchesQuery) {
+                    item.style.display = '';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            if (noResults) {
+                noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+
+        if (filterBtns.length > 0) {
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeCategory = this.getAttribute('data-filter') || 'all';
+                    filterCauses();
+                });
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', filterCauses);
+        }
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                activeCategory = 'all';
+                filterBtns.forEach(b => {
+                    if (b.getAttribute('data-filter') === 'all') b.classList.add('active');
+                    else b.classList.remove('active');
+                });
+                if (searchInput) searchInput.value = '';
+                filterCauses();
+            });
+        }
+    </script>
+}
+

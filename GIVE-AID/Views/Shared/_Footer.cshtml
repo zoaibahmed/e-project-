@@ -1,0 +1,100 @@
+<footer class="footer-luxury">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Brand & Mission Summary -->
+            <div class="col-lg-4 col-md-6">
+                <a class="d-inline-block mb-3 text-decoration-none" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/giveaid-logo.png" alt="Give-AID" class="footer-logo-png" />
+                </a>
+                <p class="small text-muted mb-4 leading-relaxed">
+                    Give-AID is an accredited international non-profit platform uniting verified NGOs, welfare initiatives, philanthropic donors, and volunteers to empower vulnerable communities worldwide.
+                </p>
+                <!-- Social Icons -->
+                <div class="footer-social-row d-flex gap-2 flex-wrap">
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Twitter X">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="YouTube">
+                        <i class="bi bi-youtube"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Navigation -->
+            <div class="col-lg-2 col-md-6 col-6">
+                <h5>Explore</h5>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li><a asp-controller="Home" asp-action="Index"><i class="bi bi-chevron-right small text-primary me-1"></i> Home Overview</a></li>
+                    <li><a asp-controller="Donate" asp-action="Index"><i class="bi bi-chevron-right small text-primary me-1"></i> Welfare Causes</a></li>
+                    <li><a asp-controller="Programmes" asp-action="Index"><i class="bi bi-chevron-right small text-primary me-1"></i> Field Programmes</a></li>
+                    <li><a asp-controller="Home" asp-action="NGOs"><i class="bi bi-chevron-right small text-primary me-1"></i> NGO Directory</a></li>
+                    <li><a asp-controller="Home" asp-action="Partners"><i class="bi bi-chevron-right small text-primary me-1"></i> Global Partners</a></li>
+                    <li><a asp-controller="Home" asp-action="Gallery"><i class="bi bi-chevron-right small text-primary me-1"></i> Impact Gallery</a></li>
+                </ul>
+            </div>
+
+            <!-- Support & Governance -->
+            <div class="col-lg-2 col-md-6 col-6">
+                <h5>Governance &amp; Help</h5>
+                <ul class="list-unstyled small d-grid gap-2 mb-0">
+                    <li><a asp-controller="Home" asp-action="About"><i class="bi bi-chevron-right small text-primary me-1"></i> About Give-AID</a></li>
+                    <li><a asp-controller="Home" asp-action="HelpCentre"><i class="bi bi-chevron-right small text-primary me-1"></i> Help &amp; FAQs</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact"><i class="bi bi-chevron-right small text-primary me-1"></i> Contact Desk</a></li>
+                    <li><a asp-controller="Account" asp-action="Register"><i class="bi bi-chevron-right small text-primary me-1"></i> Volunteer Sign Up</a></li>
+                    <li><a asp-controller="Account" asp-action="Login"><i class="bi bi-chevron-right small text-primary me-1"></i> Donor Portal</a></li>
+                    <li><a asp-controller="Home" asp-action="Privacy"><i class="bi bi-chevron-right small text-primary me-1"></i> Privacy Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact & Newsletter -->
+            <div class="col-lg-4 col-md-6">
+                <h5>Stay Informed</h5>
+                <p class="small text-muted mb-3">Subscribe to our monthly crisis relief and financial transparency bulletin.</p>
+                
+                <form id="newsletterFooterForm" class="mb-4">
+                    <div class="input-group input-group-sm">
+                        <input type="email" id="newsletterEmail" class="form-control" placeholder="Enter your email address..." required>
+                        <button class="btn btn-accent-giveaid px-3 fw-semibold" type="submit">Subscribe</button>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-column gap-2 small text-muted">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-geo-alt-fill text-primary mt-1 flex-shrink-0"></i>
+                        <span>100 Humanitarian Way, Suite 400, New York, NY 10001</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-telephone-fill text-primary flex-shrink-0"></i>
+                        <a href="tel:+18005554483" class="text-muted">+1 (800) 555-GIVE (4483)</a>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-envelope-fill text-primary flex-shrink-0"></i>
+                        <a href="mailto:support@giveaid.org" class="text-muted">support@giveaid.org</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-3 small text-muted mt-5 pt-4 border-top border-subtle">
+            <div>
+                <p class="mb-0">&copy; @DateTime.UtcNow.Year Give-AID International Humanitarian Platform. All Rights Reserved.</p>
+            </div>
+            <div class="d-flex gap-3 align-items-center">
+                <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                <span>&bull;</span>
+                <a asp-controller="Home" asp-action="HelpCentre">Transparency Guarantee</a>
+                <span>&bull;</span>
+                <a asp-controller="Home" asp-action="Contact">Security Disclosures</a>
+            </div>
+        </div>
+    </div>
+</footer>

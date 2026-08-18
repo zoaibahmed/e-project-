@@ -1,0 +1,73 @@
+@model IEnumerable<GiveAid.Models.ProgrammeRegistration>
+@{
+    ViewData["Title"] = "My Programme Registrations - Give-AID";
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge badge-primary-solid mb-1">FIELD ENGAGEMENT</span>
+            <h2 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-calendar-check text-primary me-2"></i>My Registered Programmes</h2>
+            <p class="text-muted small mb-0">Track all welfare programmes and field volunteer drives you registered interest for.</p>
+        </div>
+        <a class="btn btn-primary-giveaid btn-pill" asp-controller="Programmes" asp-action="Index">
+            <i class="bi bi-compass me-1"></i> Browse Programmes
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-4">
+            <i class="bi bi-calendar-x empty-state-icon"></i>
+            <h4 class="fw-bold text-main">No Registrations Found</h4>
+            <p class="text-muted">You have not registered for any programmes yet.</p>
+            <a class="btn btn-primary-giveaid btn-pill px-4 mt-2" asp-controller="Programmes" asp-action="Index">Explore Field Programmes</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var reg in Model)
+            {
+                var prog = reg.Programme;
+                <div class="col-lg-6">
+                    <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge badge-primary-solid">@(prog?.Category ?? "General")</span>
+                            <span class="badge @(reg.Status == "Registered" ? "badge-success-solid" : "badge-danger-solid")">@reg.Status</span>
+                        </div>
+
+                        <h5 class="fw-bold text-main mb-2 font-heading">@(prog?.Title ?? "Programme Title")</h5>
+                        <p class="text-muted small mb-3 flex-grow-1 leading-relaxed">@(prog?.Description ?? "No description available.")</p>
+
+                        <div class="p-3 bg-surface-elevated rounded-3 mb-3 small text-muted border border-subtle">
+                            <div><i class="bi bi-building text-success me-2"></i><strong>NGO Host:</strong> @(prog?.NGO?.Name ?? "Accredited NGO Partner")</div>
+                            <div><i class="bi bi-calendar-range text-primary me-2"></i><strong>Dates:</strong> @(prog?.StartDate.ToString("MMM dd, yyyy") ?? "") - @(prog?.EndDate.ToString("MMM dd, yyyy") ?? "")</div>
+                            <div><i class="bi bi-geo-alt text-danger me-2"></i><strong>Location:</strong> @(prog?.Location ?? "N/A")</div>
+                            <div><i class="bi bi-clock-history text-muted me-2"></i><strong>Registered:</strong> @reg.RegisteredAt.ToString("MMM dd, yyyy HH:mm")</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <a class="btn btn-outline-giveaid btn-sm btn-pill" asp-controller="Programmes" asp-action="Details" asp-route-id="@reg.ProgrammeId">
+                                View Details &rarr;
+                            </a>
+
+                            @if (reg.Status != "Cancelled")
+                            {
+                                <form asp-action="CancelProgrammeRegistration" method="post" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="registrationId" value="@reg.Id" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm btn-pill">
+                                        Cancel Registration
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

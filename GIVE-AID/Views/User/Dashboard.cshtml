@@ -1,0 +1,189 @@
+@model GiveAid.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Member Dashboard - Give-AID";
+    var recentDonations = ViewBag.RecentDonations as List<GiveAid.Models.Donation> ?? new List<GiveAid.Models.Donation>();
+    var upcomingProgrammes = ViewBag.UpcomingProgrammes as List<GiveAid.Models.ProgrammeRegistration> ?? new List<GiveAid.Models.ProgrammeRegistration>();
+    var recentQueries = ViewBag.RecentQueries as List<GiveAid.Models.Query> ?? new List<GiveAid.Models.Query>();
+    decimal totalDonated = ViewBag.TotalDonated != null ? Convert.ToDecimal(ViewBag.TotalDonated) : 0m;
+}
+
+<!-- Member Welcome Banner -->
+<div class="bg-surface-elevated border-bottom border-subtle py-4 mb-4">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4 shadow-sm" style="width: 58px; height: 58px;">
+                    @(string.IsNullOrEmpty(Model.FirstName) ? "U" : Model.FirstName.Substring(0, 1))
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge badge-success-solid d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-patch-check-fill"></i> Verified Humanitarian Member
+                        </span>
+                        <span class="text-muted small">&bull; Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
+                    </div>
+                    <h2 class="fw-bold text-main mb-0 font-heading">Welcome back, @Model.FirstName @Model.LastName!</h2>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-accent-giveaid btn-pill btn-sm" asp-controller="Donate" asp-action="Index">
+                    <i class="bi bi-heart-fill me-1"></i> Make Donation
+                </a>
+                <a class="btn btn-primary-giveaid btn-pill btn-sm" asp-controller="Programmes" asp-action="Index">
+                    <i class="bi bi-compass me-1"></i> Browse Drives
+                </a>
+                <a class="btn btn-outline-giveaid btn-pill btn-sm" asp-controller="User" asp-action="Invite">
+                    <i class="bi bi-person-plus me-1"></i> Invite Friends
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <!-- 4 Key Dashboard Metric Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small fw-bold text-uppercase">Lifetime Contributions</span>
+                    <div class="impact-stat-icon" style="width: 44px; height: 44px; background-color: var(--brand-success-subtle); color: var(--brand-success);">
+                        <i class="bi bi-wallet2 fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-success mb-1 font-heading">$@totalDonated.ToString("N2")</h2>
+                <span class="badge badge-success-solid py-0 px-2">Tax Deductible Receipts Available</span>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small fw-bold text-uppercase">Total Donations</span>
+                    <div class="impact-stat-icon" style="width: 44px; height: 44px; background-color: var(--brand-primary-subtle); color: var(--brand-primary);">
+                        <i class="bi bi-heart-pulse-fill fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-main mb-1 font-heading">@ViewBag.DonationCount</h2>
+                <span class="badge badge-primary-solid py-0 px-2">Completed Transactions</span>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small fw-bold text-uppercase">Registered Drives</span>
+                    <div class="impact-stat-icon" style="width: 44px; height: 44px; background-color: var(--brand-info-subtle); color: var(--brand-info);">
+                        <i class="bi bi-calendar3-event fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-info mb-1 font-heading">@ViewBag.ProgrammeCount</h2>
+                <span class="badge badge-info-solid py-0 px-2">Active Field Enrollments</span>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small fw-bold text-uppercase">Support Inquiries</span>
+                    <div class="impact-stat-icon" style="width: 44px; height: 44px; background-color: var(--brand-accent-subtle); color: var(--brand-accent);">
+                        <i class="bi bi-question-circle-fill fs-5"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-warning mb-1 font-heading">@ViewBag.OpenQueriesCount</h2>
+                <span class="badge badge-accent-solid py-0 px-2">Active Query Tickets</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Donations -->
+        <div class="col-lg-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-subtle">
+                    <h5 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-wallet2 text-success me-2"></i>My Donation History</h5>
+                    <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="User" asp-action="MyDonations">Full Ledger &rarr;</a>
+                </div>
+
+                @if (!recentDonations.Any())
+                {
+                    <div class="text-center py-5 text-muted my-auto">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-muted opacity-50"></i>
+                        <h6 class="fw-bold text-main">No Donations Recorded Yet</h6>
+                        <p class="small text-muted mb-3">Support an emergency relief initiative or child education fund today.</p>
+                        <a class="btn btn-accent-giveaid btn-pill btn-sm" asp-controller="Donate" asp-action="Index">Make First Contribution</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive flex-grow-1">
+                        <table class="table table-luxury align-middle small mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ref ID</th>
+                                    <th>Cause</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in recentDonations)
+                                {
+                                    <tr>
+                                        <td><code class="fw-bold text-main">@d.TransactionId</code></td>
+                                        <td class="text-main">@(d.Cause?.Name ?? "General Appeal")</td>
+                                        <td class="fw-bold text-success font-heading">$@d.Amount.ToString("N2")</td>
+                                        <td class="text-muted">@d.DonatedAt.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <a class="btn btn-sm btn-outline-giveaid btn-pill py-0 px-2" asp-controller="Donate" asp-action="Receipt" asp-route-transactionId="@d.TransactionId">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Registered Programmes -->
+        <div class="col-lg-6">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-subtle">
+                    <h5 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-calendar-check text-primary me-2"></i>My Field Drives</h5>
+                    <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="User" asp-action="MyProgrammes">All Registrations &rarr;</a>
+                </div>
+
+                @if (!upcomingProgrammes.Any())
+                {
+                    <div class="text-center py-5 text-muted my-auto">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted opacity-50"></i>
+                        <h6 class="fw-bold text-main">No Programme Registrations Yet</h6>
+                        <p class="small text-muted mb-3">Join local and international community development programmes.</p>
+                        <a class="btn btn-primary-giveaid btn-pill btn-sm" asp-controller="Programmes" asp-action="Index">Explore Volunteer Drives</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush flex-grow-1">
+                        @foreach (var reg in upcomingProgrammes)
+                        {
+                            <div class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center border-subtle py-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-main font-heading">@(reg.Programme?.Title ?? "Welfare Drive")</h6>
+                                    <small class="text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i>@(reg.Programme?.Location ?? "Field Location") &bull; @reg.RegisteredAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="Programmes" asp-action="Details" asp-route-id="@reg.ProgrammeId">View Details</a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

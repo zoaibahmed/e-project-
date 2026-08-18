@@ -1,0 +1,97 @@
+@model GiveAid.Models.NGO
+@{
+    ViewData["Title"] = Model.Name + " - NGO Profile";
+}
+
+<!-- Page Header (Solid Luxury Tone, Zero Gradients) -->
+<div class="page-header-luxury">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-auto">
+                <img src="@(string.IsNullOrEmpty(Model.LogoPath) ? "/images/placeholder.svg" : Model.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@Model.Name" class="rounded-circle border border-3 border-subtle shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
+            </div>
+            <div class="col">
+                <span class="badge badge-success-solid mb-2"><i class="bi bi-patch-check-fill me-1"></i>VERIFIED NGO PARTNER</span>
+                <h1 class="page-header-title text-start mb-2">@Model.Name</h1>
+                <p class="text-white text-opacity-80 mb-0">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>@Model.Address, @Model.City &bull;
+                    <i class="bi bi-envelope-fill text-primary ms-2 me-1"></i>@Model.Email &bull;
+                    <i class="bi bi-telephone-fill text-success ms-2 me-1"></i>@Model.Phone
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle mb-4">
+                <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-info-circle text-primary me-2"></i>About Organization</h4>
+                <p class="text-muted leading-relaxed mb-4 fs-5">@Model.Description</p>
+
+                <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-bullseye text-primary me-2"></i>Mission Statement</h4>
+                <blockquote class="bg-surface-elevated p-4 rounded-3 border-start border-4 border-primary fst-italic text-main leading-relaxed">
+                    "@Model.Mission"
+                </blockquote>
+            </div>
+
+            <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-calendar3-event text-primary me-2"></i>Programmes Managed by @Model.Name</h4>
+            @if (Model.Programmes == null || !Model.Programmes.Any())
+            {
+                <div class="empty-state-luxury mb-4">
+                    <i class="bi bi-calendar-x empty-state-icon"></i>
+                    <h5 class="fw-bold text-main font-heading">No Active Programmes Found</h5>
+                    <p class="text-muted small">This NGO has not listed any active programmes yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4 mb-4">
+                    @foreach (var prog in Model.Programmes)
+                    {
+                        <div class="col-md-6">
+                            <div class="giveaid-card-luxury p-4">
+                                <span class="badge badge-primary-solid align-self-start mb-2">@prog.Category</span>
+                                <h5 class="fw-bold text-main mb-2 font-heading">@prog.Title</h5>
+                                <p class="small text-muted mb-3 flex-grow-1 leading-relaxed">@prog.Description</p>
+                                <a class="btn btn-outline-giveaid btn-sm btn-pill w-100" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
+                                    View Programme Details
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-4">
+                <h5 class="fw-bold text-main mb-3 font-heading">Organization Details</h5>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Headquarters City:</span>
+                        <span class="fw-bold text-main">@Model.City</span>
+                    </li>
+                    <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Official Website:</span>
+                        @if (!string.IsNullOrEmpty(Model.Website))
+                        {
+                            <a href="@Model.Website" target="_blank" class="fw-bold text-primary">Visit Website &rarr;</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">N/A</span>
+                        }
+                    </li>
+                    <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                        <span class="text-muted">Accredited Since:</span>
+                        <span class="fw-bold text-main">@Model.CreatedAt.ToString("MMM yyyy")</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

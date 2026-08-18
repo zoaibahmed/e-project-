@@ -1,0 +1,394 @@
+@{
+    ViewData["Title"] = "Give-AID | Together, We Can Make a Difference";
+    var featuredCauses = ViewBag.FeaturedCauses as List<GiveAid.Models.Cause> ?? new List<GiveAid.Models.Cause>();
+    var featuredProgrammes = ViewBag.FeaturedProgrammes as List<GiveAid.Models.Programme> ?? new List<GiveAid.Models.Programme>();
+    var partners = ViewBag.Partners as List<GiveAid.Models.Partner> ?? new List<GiveAid.Models.Partner>();
+    var galleryImages = ViewBag.GalleryImages as List<GiveAid.Models.GalleryImage> ?? new List<GiveAid.Models.GalleryImage>();
+    
+    decimal totalRaised = ViewBag.TotalDonationsAmount != null ? Convert.ToDecimal(ViewBag.TotalDonationsAmount) : 0m;
+    int peopleHelped = ViewBag.PeopleHelped != null ? Convert.ToInt32(ViewBag.PeopleHelped) : 1250;
+    int activeProgs = ViewBag.ActiveProgrammesCount != null ? Convert.ToInt32(ViewBag.ActiveProgrammesCount) : 0;
+    int partnerCount = ViewBag.PartnerCount != null ? Convert.ToInt32(ViewBag.PartnerCount) : 0;
+}
+
+<!-- 1. World-Class Centered Cinematic Hero Section (Zero Gradients, Solid Overlays) -->
+<section class="hero-grand-centered">
+    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=85" alt="Give-AID Global Reach" class="hero-media-bg">
+    <div class="hero-solid-scrim"></div>
+
+    <div class="container hero-inner-content text-center">
+        <!-- Status Pill -->
+        <div class="hero-beacon-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Certified Global Relief Platform &bull; 140+ Audited Non-Profits</span>
+        </div>
+        
+        <!-- Grand Headline -->
+        <h1 class="hero-headline-grand">
+            Empowering Hope.<br>
+            <span class="hero-highlight-amber">Transforming Lives Worldwide.</span>
+        </h1>
+        
+        <!-- Subheadline -->
+        <p class="hero-subheadline-editorial mx-auto">
+            Give-AID unites verified humanitarian organizations, urgent welfare initiatives, donors, and field volunteers. 100% of your public contributions go directly to life-saving frontline relief.
+        </p>
+
+        <!-- Quick Donation Horizontal Interactive Widget -->
+        <div class="hero-donation-bar-widget mx-auto mb-4">
+            <form asp-controller="Donate" asp-action="Index" method="get" class="d-flex flex-column flex-md-row align-items-center gap-2">
+                <div class="d-flex align-items-center gap-1 flex-wrap justify-content-center">
+                    <button type="button" class="hero-preset-btn active" data-amount="25">$25</button>
+                    <button type="button" class="hero-preset-btn" data-amount="50">$50</button>
+                    <button type="button" class="hero-preset-btn" data-amount="100">$100</button>
+                    <button type="button" class="hero-preset-btn" data-amount="250">$250</button>
+                    <button type="button" class="hero-preset-btn" data-amount="500">$500</button>
+                </div>
+                
+                <div class="input-group hero-amount-group">
+                    <span class="input-group-text bg-transparent border-0 text-white fw-bold">$</span>
+                    <input type="number" id="HeroCustomAmount" name="amount" class="form-control bg-transparent border-0 text-white fw-bold fs-5" value="25" min="1" max="100000" placeholder="Custom">
+                </div>
+
+                <button type="submit" class="btn btn-accent-giveaid btn-pill text-nowrap px-4 py-2 fw-bold">
+                    <i class="bi bi-heart-fill me-1"></i> Donate Now
+                </button>
+            </form>
+        </div>
+
+        <!-- Secondary Navigation Actions -->
+        <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+            <a class="btn btn-outline-giveaid btn-pill text-white border-light border-opacity-40 px-4" asp-controller="Donate" asp-action="Index">
+                <i class="bi bi-fire text-danger me-1"></i> Urgent Causes
+            </a>
+            <a class="btn btn-outline-giveaid btn-pill text-white border-light border-opacity-40 px-4" asp-controller="Programmes" asp-action="Index">
+                <i class="bi bi-compass me-1"></i> Volunteer Programmes
+            </a>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="hero-trust-seals justify-content-center">
+            <span><i class="bi bi-shield-check text-success me-1"></i>256-Bit SSL Encrypted</span>
+            <span><i class="bi bi-file-earmark-pdf-fill text-warning me-1"></i>Instant Tax-Deductible Receipt</span>
+            <span><i class="bi bi-patch-check-fill text-primary me-1"></i>100% Direct NGO Disbursal</span>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Elevated 4-Column Impact Statistics Strip -->
+<div class="container impact-strip-container">
+    <div class="impact-strip-luxury">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-3 col-6">
+                <div class="impact-stat-item">
+                    <div class="impact-stat-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <div class="impact-stat-number" data-counter="@totalRaised" data-counter-prefix="$">$@totalRaised.ToString("N0")</div>
+                    <div class="impact-stat-label">Disbursed Field Aid</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="impact-stat-item">
+                    <div class="impact-stat-icon" style="background-color: var(--brand-success-subtle); color: var(--brand-success);">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="impact-stat-number" data-counter="@peopleHelped" data-counter-suffix="+">@peopleHelped.ToString("N0")+</div>
+                    <div class="impact-stat-label">Lives Empowered</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="impact-stat-item">
+                    <div class="impact-stat-icon" style="background-color: var(--brand-info-subtle); color: var(--brand-info);">
+                        <i class="bi bi-calendar3-event-fill"></i>
+                    </div>
+                    <div class="impact-stat-number" data-counter="@activeProgs">@activeProgs</div>
+                    <div class="impact-stat-label">Active Programmes</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="impact-stat-item">
+                    <div class="impact-stat-icon" style="background-color: var(--brand-accent-subtle); color: var(--brand-accent);">
+                        <i class="bi bi-globe-americas"></i>
+                    </div>
+                    <div class="impact-stat-number" data-counter="@partnerCount">@partnerCount</div>
+                    <div class="impact-stat-label">Global Alliances</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <partial name="_Alerts" />
+</div>
+
+<!-- SCROLL VIDEO — Full-Screen Sticky Canvas -->
+<div id="scrubTrack" class="scrub-track">
+    <div class="scrub-sticky-wrap">
+        <canvas id="scrubCanvas" class="scrub-canvas"></canvas>
+        <div class="scrub-overlay-text">
+            <span class="scrub-eyebrow"><i class="bi bi-play-circle-fill me-2"></i>Our Impact in Action</span>
+            <h2 class="scrub-headline">Scroll to Experience the Journey</h2>
+            <p class="scrub-subline">Scroll down to watch how Give-AID transforms lives across communities.</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5 mt-4">
+    <!-- 3. Urgent Welfare Priorities -->
+
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom border-subtle">
+            <div>
+                <span class="section-eyebrow"><i class="bi bi-fire text-danger"></i> Urgent Priorities</span>
+                <h2 class="section-heading-editorial mb-0">Causes Requiring Immediate Aid</h2>
+            </div>
+            <a class="btn btn-outline-giveaid btn-pill px-4 mt-3 mt-md-0" asp-controller="Donate" asp-action="Index">
+                View All Causes <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var cause in featuredCauses)
+            {
+                string causeImg = string.IsNullOrEmpty(cause.ImagePath) ? "/images/placeholder.svg" : cause.ImagePath;
+                <div class="col-lg-4 col-md-6">
+                    <div class="giveaid-card-luxury">
+                        <div class="card-media-wrapper">
+                            <img src="@causeImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@cause.Name">
+                            <span class="card-badge-floating">@cause.Category</span>
+                            <span class="card-status-pill"><i class="bi bi-lightning-fill"></i> Urgent</span>
+                        </div>
+                        <div class="card-body-luxury">
+                            <h5 class="card-title-luxury">@cause.Name</h5>
+                            <p class="card-desc-luxury">@cause.Description</p>
+                            
+                            <!-- Minimalist Funding Meter -->
+                            <div class="card-funding-meter">
+                                <div class="d-flex justify-content-between small fw-bold mb-2">
+                                    <span class="text-main">Raised: <strong class="text-success">$@cause.AmountRaised.ToString("N0")</strong></span>
+                                    <span class="text-muted">Goal: $@cause.GoalAmount.ToString("N0")</span>
+                                </div>
+                                <div class="card-progress-bar-luxury">
+                                    <div class="progress-fill" style="width: @cause.ProgressPercentage%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span>Direct Allocation</span>
+                                    <span class="fw-bold text-main">@cause.ProgressPercentage% Funded</span>
+                                </div>
+                            </div>
+
+                            <a class="btn btn-accent-giveaid w-100 btn-pill" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id">
+                                <i class="bi bi-heart-fill me-1"></i> Donate to Cause
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- 4. Featured Field Programmes -->
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom border-subtle">
+            <div>
+                <span class="section-eyebrow"><i class="bi bi-compass text-primary"></i> Field Initiatives &amp; Volunteer Drives</span>
+                <h2 class="section-heading-editorial mb-0">Upcoming Programmes</h2>
+            </div>
+            <a class="btn btn-outline-giveaid btn-pill px-4 mt-3 mt-md-0" asp-controller="Programmes" asp-action="Index">
+                Explore All Programmes <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var prog in featuredProgrammes)
+            {
+                string progImg = string.IsNullOrEmpty(prog.ImagePath) ? "/images/placeholder.svg" : prog.ImagePath;
+                int registeredCount = prog.Registrations != null ? prog.Registrations.Count(r => r.Status != "Cancelled") : 0;
+                <div class="col-lg-4 col-md-6">
+                    <div class="giveaid-card-luxury">
+                        <div class="card-media-wrapper">
+                            <img src="@progImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@prog.Title">
+                            <span class="card-badge-floating">@prog.Category</span>
+                        </div>
+                        <div class="card-body-luxury">
+                            <div class="card-meta-host">
+                                <i class="bi bi-patch-check-fill text-primary"></i> @(prog.NGO?.Name ?? "Accredited NGO Partner")
+                            </div>
+
+                            <h5 class="card-title-luxury">@prog.Title</h5>
+                            <p class="card-desc-luxury">@prog.Description</p>
+                            
+                            <div class="p-3 bg-surface-elevated rounded-3 mb-3 small text-muted border border-subtle">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>@prog.Location.Split(',')[0]</span>
+                                    <span><i class="bi bi-calendar3 text-primary me-1"></i>@prog.StartDate.ToString("MMM dd")</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-people-fill text-info me-1"></i>Volunteers</span>
+                                    <strong class="text-main">@registeredCount / @prog.MaxParticipants Enrolled</strong>
+                                </div>
+                            </div>
+
+                            <a class="btn btn-primary-giveaid w-100 btn-pill" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
+                                View Details &amp; Register &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- 5. 3 Pillars of Transparency -->
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <div class="text-center mb-5">
+                <span class="section-eyebrow"><i class="bi bi-shield-lock-fill"></i> Operational Integrity</span>
+                <h3 class="section-heading-editorial">Why Donors &amp; Volunteers Trust Give-AID</h3>
+                <p class="section-desc-editorial mx-auto">We are redefining humanitarian aid with radical financial transparency and direct field disbursals.</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
+                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px;">
+                            <i class="bi bi-coin"></i>
+                        </div>
+                        <h5 class="fw-bold text-main font-heading mb-2">100% Direct Disbursal</h5>
+                        <p class="text-muted small mb-0 leading-relaxed">
+                            Public donations are routed directly to certified NGO field bank accounts with zero intermediary platform fee deductions.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
+                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px; background-color: var(--brand-success-subtle); color: var(--brand-success);">
+                            <i class="bi bi-patch-check"></i>
+                        </div>
+                        <h5 class="fw-bold text-main font-heading mb-2">Strict NGO Due Diligence</h5>
+                        <p class="text-muted small mb-0 leading-relaxed">
+                            Every partner organization undergoes thorough legal, tax compliance, and field audit checks before listing welfare causes.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
+                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px; background-color: var(--brand-accent-subtle); color: var(--brand-accent);">
+                            <i class="bi bi-receipt-cutoff"></i>
+                        </div>
+                        <h5 class="fw-bold text-main font-heading mb-2">Instant Tax Certificates</h5>
+                        <p class="text-muted small mb-0 leading-relaxed">
+                            Donors receive automated, verifiable digital receipts and official certificates for seamless annual tax deductions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Global Institutional Partners -->
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow"><i class="bi bi-globe-americas"></i> Strategic Alliances</span>
+                <h3 class="section-heading-editorial">Our Global Corporate &amp; Non-Profit Partners</h3>
+                <p class="section-desc-editorial mx-auto">Working hand in hand with leading organizations to scale relief efforts worldwide.</p>
+            </div>
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 align-items-center text-center">
+                @foreach (var partner in partners)
+                {
+                    string partnerLogo = string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath;
+                    <div class="col">
+                        <div class="p-3 rounded-3 bg-surface-elevated border border-subtle h-100 d-flex flex-column align-items-center justify-content-center">
+                            <img src="@partnerLogo" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name" class="img-fluid mb-2" style="max-height: 44px; object-fit: contain;">
+                            <small class="fw-bold text-main text-truncate w-100">@partner.Name</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Verified Testimonials -->
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow"><i class="bi bi-chat-quote-fill"></i> Community Impact</span>
+            <h2 class="section-heading-editorial">Voices of Hope &amp; Action</h2>
+            <p class="section-desc-editorial mx-auto">Real stories from donors, volunteers, and certified non-profit directors.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                    <div class="text-warning mb-3 fs-6">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small fst-italic mb-4 flex-grow-1 leading-relaxed">
+                        "Give-AID's transparent fund tracking and instant PDF tax receipting gave me total confidence that my monthly donations are directly empowering child literacy in marginalized areas."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-subtle">
+                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center" style="width:44px; height:44px; background-color: var(--brand-primary);">SD</div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-main font-heading">Sarah Davis</h6>
+                            <small class="text-muted">Monthly Sustaining Donor</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                    <div class="text-warning mb-3 fs-6">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small fst-italic mb-4 flex-grow-1 leading-relaxed">
+                        "Registering for disaster relief field drives via the user dashboard is completely frictionless. It connects volunteers directly with certified NGO field coordinators on the ground."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-subtle">
+                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center" style="width:44px; height:44px; background-color: var(--brand-accent);">RK</div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-main font-heading">Robert Keller</h6>
+                            <small class="text-muted">Emergency Field Volunteer</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                    <div class="text-warning mb-3 fs-6">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-muted small fst-italic mb-4 flex-grow-1 leading-relaxed">
+                        "As an NGO director, Give-AID allowed us to expand our reach to thousands of dedicated supporters while simplifying our entire volunteer onboarding and registration pipeline."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-subtle">
+                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center" style="width:44px; height:44px; background-color: var(--brand-info);">EV</div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-main font-heading">Dr. Eleanor Vance</h6>
+                            <small class="text-muted">NGO Founder &bull; Care International</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Solid Luxury Call-to-Action Banner (Zero Gradients) -->
+    <section class="mb-5 py-4 reveal-on-scroll">
+        <div class="p-5 text-center rounded-4 shadow-lg text-white" style="background-color: var(--brand-primary);">
+            <span class="badge badge-accent-solid mb-3">STAND WITH HUMANITY</span>
+            <h2 class="display-6 fw-bold mb-3 text-white font-heading">Be the Catalyst for Human Dignity Today</h2>
+            <p class="lead mb-4 mx-auto text-white text-opacity-90" style="max-width: 650px;">
+                Every contribution, large or small, directly provides immediate nutrition, clean drinking water, and educational opportunities to families facing severe crisis.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a class="btn btn-accent-giveaid btn-lg px-5 shadow btn-pill" asp-controller="Donate" asp-action="Index">
+                    <i class="bi bi-heart-fill me-2"></i> Donate Now
+                </a>
+                <a class="btn btn-outline-light btn-lg px-4 btn-pill" asp-controller="Account" asp-action="Register">
+                    <i class="bi bi-person-plus-fill me-2"></i> Join as Volunteer
+                </a>
+            </div>
+        </div>
+    </section>
+</div>

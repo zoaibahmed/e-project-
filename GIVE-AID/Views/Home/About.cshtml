@@ -1,0 +1,211 @@
+@{
+    ViewData["Title"] = "About Us - Give-AID";
+    var aboutSections = ViewBag.AboutSections as Dictionary<string, GiveAid.Models.AboutSection> ?? new Dictionary<string, GiveAid.Models.AboutSection>();
+    var teamMembers = ViewBag.TeamMembers as List<GiveAid.Models.TeamMember> ?? new List<GiveAid.Models.TeamMember>();
+    var supporters = ViewBag.Supporters as List<GiveAid.Models.Supporter> ?? new List<GiveAid.Models.Supporter>();
+    var careers = ViewBag.Careers as List<GiveAid.Models.Career> ?? new List<GiveAid.Models.Career>();
+
+    var whatWeDo = aboutSections.ContainsKey("WhatWeDo") ? aboutSections["WhatWeDo"] : null;
+    var mission = aboutSections.ContainsKey("Mission") ? aboutSections["Mission"] : null;
+    var achievements = aboutSections.ContainsKey("Achievements") ? aboutSections["Achievements"] : null;
+    var careerSummary = aboutSections.ContainsKey("CareerSummary") ? aboutSections["CareerSummary"] : null;
+    var supportersSummary = aboutSections.ContainsKey("SupportersSummary") ? aboutSections["SupportersSummary"] : null;
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Transparent Humanitarian Platform &bull; Founded 2021</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Uniting Humanity for <span class="text-primary">Lasting Impact</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle">
+            Connecting compassionate individuals with certified non-profit organizations to transform lives through healthcare, child literacy, poverty eradication, and emergency relief.
+        </p>
+    </div>
+</section>
+
+<div class="container">
+    <partial name="_Alerts" />
+
+    <!-- Navigation Pills for About Subsections -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        <a href="#whatwedo" class="btn btn-outline-giveaid btn-pill btn-sm px-3">What We Do</a>
+        <a href="#mission" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Our Mission</a>
+        <a href="#achievements" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Achievements</a>
+        <a href="#team" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Leadership Team</a>
+        <a href="#supporters" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Supporters</a>
+        <a href="#careers" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Careers With Us</a>
+    </div>
+
+    <!-- 1. What We Do -->
+    <section id="whatwedo" class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="section-eyebrow"><i class="bi bi-bullseye"></i> Core Purpose</span>
+                    <h2 class="section-heading-editorial">@(whatWeDo?.Title ?? "What We Do")</h2>
+                    <h5 class="text-primary mb-3 fw-semibold">@(whatWeDo?.Subtitle ?? "Empowering Communities Through Transparent Action")</h5>
+                    <p class="text-muted leading-relaxed mb-4">
+                        @(whatWeDo?.Content ?? "Give-AID serves as a unified digital bridge connecting certified NGOs, welfare causes, philanthropic donors, and passionate field volunteers.")
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a class="btn btn-primary-giveaid btn-pill" asp-controller="Programmes" asp-action="Index">
+                            <i class="bi bi-compass me-1"></i> View Programmes
+                        </a>
+                        <a class="btn btn-outline-giveaid btn-pill" asp-controller="Donate" asp-action="Index">
+                            <i class="bi bi-heart me-1"></i> Support Causes
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=600&q=80" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="What We Do" class="img-fluid rounded-4 shadow-sm w-100" style="max-height: 380px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Our Mission -->
+    <section id="mission" class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface-elevated p-4 p-md-5 rounded-4 border border-subtle">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5 order-lg-1 order-2">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&q=80" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="Our Mission" class="img-fluid rounded-4 shadow-sm w-100" style="max-height: 380px; object-fit: cover;">
+                </div>
+                <div class="col-lg-7 order-lg-2 order-1">
+                    <span class="section-eyebrow"><i class="bi bi-eye-fill"></i> Vision &amp; Values</span>
+                    <h2 class="section-heading-editorial">@(mission?.Title ?? "Our Mission & Vision")</h2>
+                    <h5 class="text-accent mb-3 fw-semibold">@(mission?.Subtitle ?? "Together, We Can Make a Difference")</h5>
+                    <p class="text-muted leading-relaxed mb-4">
+                        @(mission?.Content ?? "Our mission is to eliminate barriers of poverty, disease, and social isolation through prompt humanitarian intervention and sustainable education.")
+                    </p>
+                    <div class="p-3 bg-surface rounded-3 border border-subtle">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-patch-check-fill fs-3 text-primary"></i>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-main font-heading">Our Promise to Donors</h6>
+                                <small class="text-muted">Zero administrative deductions on direct field aid allocations.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Our Achievements -->
+    <section id="achievements" class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow"><i class="bi bi-trophy-fill"></i> Track Record</span>
+                <h2 class="section-heading-editorial">@(achievements?.Title ?? "Our Global Achievements")</h2>
+                <p class="section-desc-editorial mx-auto">@(achievements?.Subtitle ?? "Measuring impact across humanitarian programs worldwide")</p>
+            </div>
+            <div class="p-4 bg-surface-elevated rounded-3 text-muted mb-5 leading-relaxed text-center mx-auto" style="max-width: 800px;">
+                @(achievements?.Content ?? "Over the past 5 years, Give-AID has facilitated millions in direct humanitarian relief, delivering critical aid to war-torn regions, disaster zones, and impoverished educational districts.")
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-md-3 col-6">
+                    <div class="p-4 border border-subtle rounded-3 bg-surface shadow-sm h-100">
+                        <h2 class="fw-bold text-primary mb-1 font-heading" data-counter="4.2" data-counter-prefix="$" data-counter-suffix="M+" data-counter-decimals="1">$4.2M+</h2>
+                        <small class="text-muted fw-bold text-uppercase">Disbursed Funds</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-4 border border-subtle rounded-3 bg-surface shadow-sm h-100">
+                        <h2 class="fw-bold text-primary mb-1 font-heading" data-counter="140" data-counter-suffix="+">140+</h2>
+                        <small class="text-muted fw-bold text-uppercase">Verified NGOs</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-4 border border-subtle rounded-3 bg-surface shadow-sm h-100">
+                        <h2 class="fw-bold text-primary mb-1 font-heading" data-counter="35000" data-counter-suffix="+">35,000+</h2>
+                        <small class="text-muted fw-bold text-uppercase">Children Educated</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="p-4 border border-subtle rounded-3 bg-surface shadow-sm h-100">
+                        <h2 class="fw-bold text-primary mb-1 font-heading" data-counter="120000" data-counter-suffix="+">120,000+</h2>
+                        <small class="text-muted fw-bold text-uppercase">Families Relieved</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Our Leadership Team -->
+    <section id="team" class="mb-5 py-4 reveal-on-scroll">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow"><i class="bi bi-people-fill"></i> Leadership</span>
+            <h2 class="section-heading-editorial">Meet Our Executive Team</h2>
+            <p class="section-desc-editorial mx-auto">Dedicated professionals driving our global humanitarian mission forward.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var member in teamMembers)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <div class="giveaid-card-luxury text-center p-4">
+                        <img src="@(string.IsNullOrEmpty(member.PhotoPath) ? "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&q=80" : member.PhotoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="rounded-circle mx-auto mb-3 shadow-sm border border-3 border-subtle" style="width: 130px; height: 130px; object-fit: cover;" alt="@member.Name">
+                        <h5 class="fw-bold text-main mb-1 font-heading">@member.Name</h5>
+                        <p class="text-primary small fw-semibold mb-2">@member.Role</p>
+                        <p class="text-muted small mb-0 leading-relaxed">@member.Bio</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- 5. Our Supporters -->
+    <section id="supporters" class="mb-5 py-4 reveal-on-scroll">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <div class="text-center mb-4">
+                <span class="section-eyebrow"><i class="bi bi-shield-heart-fill"></i> Institutional Partners</span>
+                <h2 class="section-heading-editorial">@(supportersSummary?.Title ?? "Our Institutional Supporters")</h2>
+                <p class="section-desc-editorial mx-auto">@(supportersSummary?.Subtitle ?? "Partnering with global philanthropic trusts and tech contributors")</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var s in supporters)
+                {
+                    <div class="col-md-4">
+                        <div class="p-4 border border-subtle rounded-3 bg-surface-elevated h-100">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge badge-primary-solid">@s.ContributionType</span>
+                                <h6 class="fw-bold text-main mb-0 font-heading">@s.Name</h6>
+                            </div>
+                            <p class="text-muted small mb-0">@s.Description</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Career Openings -->
+    <section id="careers" class="mb-5 py-4 reveal-on-scroll">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow"><i class="bi bi-briefcase-fill"></i> Opportunities</span>
+            <h2 class="section-heading-editorial">@(careerSummary?.Title ?? "Career & Volunteer Openings")</h2>
+            <p class="section-desc-editorial mx-auto">Join a passionate team dedicated to global social development.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var c in careers)
+            {
+                <div class="col-md-4">
+                    <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge badge-accent-solid">@c.Type</span>
+                            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>@c.Location</small>
+                        </div>
+                        <h5 class="fw-bold text-main mb-2 font-heading">@c.Title</h5>
+                        <p class="small text-muted mb-2"><strong>Dept:</strong> @c.Department</p>
+                        <p class="text-muted small mb-4 flex-grow-1 leading-relaxed">@c.Description</p>
+                        <a class="btn btn-outline-giveaid w-100 btn-pill btn-sm" asp-controller="Home" asp-action="Contact">Apply via Contact Form</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>

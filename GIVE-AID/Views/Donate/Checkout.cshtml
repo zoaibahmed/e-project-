@@ -1,0 +1,136 @@
+@model GiveAid.ViewModels.DonateViewModel
+@{
+    ViewData["Title"] = "Donation Payment Checkout - Give-AID";
+}
+
+<!-- Page Header (Solid Luxury Tone, Zero Gradients) -->
+<div class="page-header-luxury text-center">
+    <div class="container">
+        <span class="badge badge-accent-solid mb-3">SECURE CHECKOUT</span>
+        <h1 class="page-header-title">Complete Your Contribution</h1>
+        <p class="page-header-subtitle">
+            Every dollar is routed directly to accredited NGO field teams with zero administrative platform fees.
+        </p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-5">
+        <!-- Order Summary Column -->
+        <div class="col-lg-5 order-lg-2">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle sticky-top" style="top: 95px;">
+                <h4 class="fw-bold text-main mb-3 font-heading">Donation Summary</h4>
+                <div class="d-flex align-items-center gap-3 p-3 bg-surface-elevated rounded-3 mb-3 border border-subtle">
+                    <img src="@(string.IsNullOrEmpty(Model.Cause?.ImagePath) ? "/images/placeholder.svg" : Model.Cause.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="rounded-3" style="width: 75px; height: 75px; object-fit: cover;" alt="@Model.Cause?.Name">
+                    <div>
+                        <span class="badge badge-primary-solid mb-1">@Model.Cause?.Category</span>
+                        <h6 class="fw-bold mb-0 text-main font-heading">@Model.Cause?.Name</h6>
+                    </div>
+                </div>
+
+                <div class="border-top border-bottom border-subtle py-3 mb-3">
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Designated Initiative:</span>
+                        <span class="fw-bold text-main">@Model.Cause?.Name</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Platform Processing Fee:</span>
+                        <span class="fw-bold text-success">$0.00 (100% Direct Disbursal)</span>
+                    </div>
+                    <div class="d-flex justify-content-between fs-4 fw-bold text-main mt-3 pt-2 border-top border-subtle">
+                        <span>Total Aid Contribution:</span>
+                        <span class="text-primary font-heading">$@Model.Amount.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-surface-elevated rounded-3 border border-subtle text-muted small mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check text-success fs-5"></i>
+                    <span>256-Bit Encrypted Payment Processing. Verified 501(c)(3) Recipient.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Form Column -->
+        <div class="col-lg-7 order-lg-1">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
+                    <div class="brand-icon-box" style="width: 44px; height: 44px;">
+                        <i class="bi bi-credit-card-2-front-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-main mb-0 font-heading">Donor &amp; Card Details</h3>
+                        <small class="text-muted">Enter your verification details to complete the donation.</small>
+                    </div>
+                </div>
+
+                <form asp-action="ProcessDonation" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CauseId" />
+                    <input type="hidden" asp-for="Amount" />
+
+                    <!-- Donor Details -->
+                    <h5 class="fw-bold text-main mb-3 font-heading">Donor Contact Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="DonorName" class="form-label fw-semibold">Full Name *</label>
+                            <input asp-for="DonorName" class="form-control" placeholder="Jane Doe" required />
+                            <span asp-validation-for="DonorName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DonorEmail" class="form-label fw-semibold">Email Address *</label>
+                            <input asp-for="DonorEmail" type="email" class="form-control" placeholder="jane@example.com" required />
+                            <span asp-validation-for="DonorEmail" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="DonorPhone" class="form-label fw-semibold">Phone Number *</label>
+                            <input asp-for="DonorPhone" class="form-control" placeholder="+1 (555) 000-0000" required />
+                            <span asp-validation-for="DonorPhone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method & Card Details -->
+                    <h5 class="fw-bold text-main mb-3 font-heading">Payment Method</h5>
+                    <div class="mb-3 d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Credit Card" id="pmCredit" checked>
+                            <label class="form-check-label fw-semibold text-main" for="pmCredit"><i class="bi bi-credit-card me-1 text-primary"></i> Credit Card</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Debit Card" id="pmDebit">
+                            <label class="form-check-label fw-semibold text-main" for="pmDebit"><i class="bi bi-bank me-1 text-primary"></i> Debit Card</label>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label asp-for="CardHolderName" class="form-label fw-semibold">Card Holder Name *</label>
+                            <input asp-for="CardHolderName" class="form-control" placeholder="JANE DOE" required />
+                            <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="CardNumber" class="form-label fw-semibold">Card Number (16 Digits) *</label>
+                            <input asp-for="CardNumber" id="CardNumber" class="form-control font-monospace fs-5" placeholder="4532 0000 0000 1234" maxlength="19" required />
+                            <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ExpiryDate" class="form-label fw-semibold">Expiry Date (MM/YY) *</label>
+                            <input asp-for="ExpiryDate" id="ExpiryDate" class="form-control font-monospace" placeholder="12/28" maxlength="5" required />
+                            <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CVV" class="form-label fw-semibold">CVV Code *</label>
+                            <input asp-for="CVV" type="password" maxlength="4" class="form-control font-monospace" placeholder="123" required />
+                            <span asp-validation-for="CVV" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-accent-giveaid btn-lg w-100 py-3 fs-5 shadow btn-pill">
+                        <i class="bi bi-shield-lock-fill me-2"></i> Complete Contribution ($@Model.Amount.ToString("N2"))
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

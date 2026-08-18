@@ -1,0 +1,48 @@
+@model IEnumerable<GiveAid.Models.Partner>
+@{
+    ViewData["Title"] = "Our Global Partners - Give-AID";
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Strategic Alliances &bull; Institutional &amp; Tech Donors</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Global Strategic <span class="text-primary">Partners</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle">
+            Collaborating with leading foundations, technology enterprises, logistics networks, and philanthropic trusts to scale humanitarian relief worldwide.
+        </p>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-4">
+        @foreach (var partner in Model)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="giveaid-card-luxury p-4 text-center h-100 d-flex flex-column">
+                    <div class="p-4 bg-surface-elevated rounded-3 mb-3 d-flex align-items-center justify-content-center border border-subtle" style="height: 120px;">
+                        <img src="@(string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name" class="img-fluid" style="max-height: 75px; object-fit: contain;">
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge badge-accent-solid">Strategic Alliance</span>
+                    </div>
+                    <h5 class="fw-bold text-main mb-2 font-heading">@partner.Name</h5>
+                    <p class="card-desc-luxury mb-4 leading-relaxed">@partner.Description</p>
+                    @if (!string.IsNullOrEmpty(partner.WebsiteUrl))
+                    {
+                        <a href="@partner.WebsiteUrl" target="_blank" class="btn btn-outline-giveaid btn-pill btn-sm mt-auto align-self-center">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Visit Partner Site
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

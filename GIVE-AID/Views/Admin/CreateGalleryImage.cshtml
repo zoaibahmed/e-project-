@@ -1,0 +1,68 @@
+@model GiveAid.Models.GalleryImage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Upload Gallery Image";
+    var programmes = ViewBag.Programmes as List<GiveAid.Models.Programme> ?? new List<GiveAid.Models.Programme>();
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Gallery">&larr; Back to Gallery</a>
+    <h2 class="fw-bold text-dark mb-0">Upload New Gallery Image</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="CreateGalleryImage" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-semibold">Image Title *</label>
+                <input asp-for="Title" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Upload Image File *</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Category" class="form-label fw-semibold">Category *</label>
+                <select asp-for="Category" class="form-select" required>
+                    <option value="Children">Children</option>
+                    <option value="Education">Education</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Emergency Relief">Emergency Relief</option>
+                    <option value="Women">Women</option>
+                    <option value="Youth">Youth</option>
+                    <option value="Elderly">Elderly</option>
+                    <option value="General" selected>General</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ProgrammeId" class="form-label fw-semibold">Assign to Programme (Optional)</label>
+                <select asp-for="ProgrammeId" class="form-select">
+                    <option value="">-- None --</option>
+                    @foreach (var p in programmes)
+                    {
+                        <option value="@p.Id">@p.Title</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="DisplayOrder" class="form-label fw-semibold">Display Order</label>
+                <input asp-for="DisplayOrder" type="number" class="form-control" value="1" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Upload Gallery Image</button>
+            </div>
+        </div>
+    </form>
+</div>

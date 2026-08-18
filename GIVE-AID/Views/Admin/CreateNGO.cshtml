@@ -1,0 +1,76 @@
+@model GiveAid.Models.NGO
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add New NGO";
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="NGOs">&larr; Back to NGOs</a>
+    <h2 class="fw-bold text-dark mb-0">Add New NGO Partner</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="CreateNGO" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label fw-semibold">NGO Name *</label>
+                <input asp-for="Name" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Upload NGO Logo Image</label>
+                <input type="file" name="logoFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label fw-semibold">Email Address *</label>
+                <input asp-for="Email" type="email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-semibold">Phone Number</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Website" class="form-label fw-semibold">Website URL</label>
+                <input asp-for="Website" type="url" class="form-control" placeholder="https://example.org" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="City" class="form-label fw-semibold">City *</label>
+                <input asp-for="City" class="form-control" required />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Address" class="form-label fw-semibold">Street Address</label>
+                <input asp-for="Address" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label fw-semibold">Description *</label>
+                <textarea asp-for="Description" class="form-control" rows="3" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Mission" class="form-label fw-semibold">Mission Statement *</label>
+                <textarea asp-for="Mission" class="form-control" rows="3" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="activeCheck" checked>
+                    <label class="form-check-label fw-semibold" for="activeCheck">Active Status</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Create NGO</button>
+            </div>
+        </div>
+    </form>
+</div>

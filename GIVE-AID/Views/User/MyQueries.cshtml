@@ -1,0 +1,115 @@
+@model IEnumerable<GiveAid.Models.Query>
+@{
+    ViewData["Title"] = "My Queries - Give-AID";
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge badge-primary-solid mb-1">MEMBER SUPPORT</span>
+            <h2 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-question-circle text-warning me-2"></i>My Queries &amp; Support Tickets</h2>
+            <p class="text-muted small mb-0">Submit questions or concerns to our administrative support desk and view real-time replies.</p>
+        </div>
+        <button class="btn btn-primary-giveaid btn-pill" data-bs-toggle="collapse" data-bs-target="#newQueryForm">
+            <i class="bi bi-plus-circle me-1"></i> Submit New Query
+        </button>
+    </div>
+
+    <!-- Collapse Form to Raise Query -->
+    <div class="collapse mb-5" id="newQueryForm">
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+            <h4 class="fw-bold text-main mb-3 font-heading">Raise a New Query Ticket</h4>
+
+            <form asp-action="CreateQuery" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold text-main">Subject *</label>
+                        <input name="Subject" class="form-control" placeholder="Brief summary of your question" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-main">Category *</label>
+                        <select name="Category" class="form-select" required>
+                            <option value="Donation">Donation</option>
+                            <option value="Programme">Programme</option>
+                            <option value="Account">Account</option>
+                            <option value="NGO">NGO Partnership</option>
+                            <option value="General" selected>General</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-main">Message *</label>
+                        <textarea name="Message" class="form-control" rows="4" placeholder="Describe your question or issue in detail..." required></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary-giveaid btn-pill px-4">
+                            <i class="bi bi-send-fill me-1"></i> Submit Ticket
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-4">
+            <i class="bi bi-chat-left-dots empty-state-icon"></i>
+            <h4 class="fw-bold text-main">No Queries Raised Yet</h4>
+            <p class="text-muted">Need help with a donation, tax certificate, or event registration? Submit your query above!</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-luxury align-middle mb-0 shadow-sm">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Date Raised</th>
+                        <th>Replies</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var q in Model)
+                    {
+                        string badgeClass = q.Status switch
+                        {
+                            "Replied" => "badge-success-solid",
+                            "In Progress" => "badge-primary-solid",
+                            "Closed" => "badge-danger-solid",
+                            _ => "badge-accent-solid"
+                        };
+
+                        <tr>
+                            <td><code class="fw-bold text-main">#QRY-@q.Id.ToString("D4")</code></td>
+                            <td><strong class="text-main">@q.Subject</strong></td>
+                            <td><span class="badge badge-primary-solid">@q.Category</span></td>
+                            <td><span class="badge @badgeClass">@q.Status</span></td>
+                            <td class="text-muted">@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge bg-surface-elevated text-main border border-subtle"><i class="bi bi-reply-fill me-1"></i>@q.Replies.Count</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="User" asp-action="QueryDetails" asp-route-id="@q.Id">
+                                    View Thread
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

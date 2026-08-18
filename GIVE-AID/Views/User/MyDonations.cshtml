@@ -1,0 +1,68 @@
+@model IEnumerable<GiveAid.Models.Donation>
+@{
+    ViewData["Title"] = "My Donations - Give-AID";
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge badge-success-solid mb-1">TRANSACTION LEDGER</span>
+            <h2 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-wallet2 text-success me-2"></i>My Donation History</h2>
+            <p class="text-muted small mb-0">View all your historical contributions and print official tax-deductible certificates.</p>
+        </div>
+        <a class="btn btn-accent-giveaid btn-pill" asp-controller="Donate" asp-action="Index">
+            <i class="bi bi-heart-fill me-1"></i> Make New Donation
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-4">
+            <i class="bi bi-wallet2 empty-state-icon"></i>
+            <h4 class="fw-bold text-main font-heading">No Donations Recorded</h4>
+            <p class="text-muted">You have not made any donations yet. Join hands with a cause today!</p>
+            <a class="btn btn-accent-giveaid btn-pill px-4 mt-2" asp-controller="Donate" asp-action="Index">Browse Urgent Causes</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-luxury align-middle mb-0 shadow-sm">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Welfare Cause</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="text-end">Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td><code class="fw-bold text-main">@d.TransactionId</code></td>
+                            <td>
+                                <strong class="text-main">@(d.Cause?.Name ?? "General Cause")</strong>
+                                <span class="badge badge-primary-solid ms-1">@(d.Cause?.Category ?? "General")</span>
+                            </td>
+                            <td class="fw-bold text-success fs-5 font-heading">$@d.Amount.ToString("N2")</td>
+                            <td class="text-muted">@d.PaymentMethod (@d.MaskedCardNumber)</td>
+                            <td><span class="badge badge-success-solid">@d.Status</span></td>
+                            <td class="text-muted">@d.DonatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="Donate" asp-action="Receipt" asp-route-transactionId="@d.TransactionId">
+                                    <i class="bi bi-receipt me-1"></i> Receipt
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

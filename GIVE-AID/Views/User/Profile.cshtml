@@ -1,0 +1,146 @@
+@model GiveAid.ViewModels.UserProfileViewModel
+@{
+    ViewData["Title"] = "User Profile - Give-AID";
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-4">
+        <!-- Sidebar Navigation & Password -->
+        <div class="col-lg-4">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle text-center mb-4">
+                <div class="rounded-circle text-white fw-bold display-5 mx-auto mb-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 90px; height: 90px; background-color: var(--brand-primary);">
+                    @(Model.FirstName.Length > 0 ? Model.FirstName.Substring(0, 1) : "U")
+                </div>
+                <h4 class="fw-bold mb-0 text-main font-heading">@Model.FirstName @Model.LastName</h4>
+                <p class="text-muted small mb-3">@Model.Email</p>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <span class="badge badge-primary-solid">Role: @Model.Role</span>
+                    <span class="badge badge-success-solid">Status: Active</span>
+                </div>
+
+                <hr class="my-3 border-subtle">
+
+                <div class="small text-start text-muted">
+                    <p class="mb-1"><i class="bi bi-key me-2 text-warning"></i><strong>User ID:</strong> <code class="small text-main">@Model.UserId</code></p>
+                    <p class="mb-0"><i class="bi bi-calendar3 me-2 text-info"></i><strong>Member Since:</strong> @Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                </div>
+            </div>
+
+            <!-- Password Change Card -->
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle">
+                <h5 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-shield-lock me-2 text-primary"></i>Change Password</h5>
+
+                <form asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-main">Current Password</label>
+                        <input name="CurrentPassword" type="password" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-main">New Password</label>
+                        <input name="NewPassword" type="password" class="form-control" placeholder="Min 6 characters" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-main">Confirm New Password</label>
+                        <input name="ConfirmPassword" type="password" class="form-control" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-giveaid btn-pill w-100">Update Password</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Editable Profile Fields -->
+        <div class="col-lg-8">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+                <h3 class="fw-bold text-main mb-2 font-heading"><i class="bi bi-person-lines-fill text-primary me-2"></i>Personal &amp; Professional Details</h3>
+                <p class="text-muted small mb-4 pb-2 border-bottom border-subtle">Note: System security policies protect User ID, Role, and Transaction Ledger from unauthorized tampering.</p>
+
+                <form asp-action="Profile" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="UserId" />
+                    <input type="hidden" asp-for="Email" />
+                    <input type="hidden" asp-for="Role" />
+                    <input type="hidden" asp-for="IsActive" />
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-semibold text-main">First Name *</label>
+                            <input asp-for="FirstName" class="form-control" required />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-semibold text-main">Last Name *</label>
+                            <input asp-for="LastName" class="form-control" required />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted">Email Address (Immutable)</label>
+                            <input class="form-control bg-surface-elevated text-muted" value="@Model.Email" readonly disabled />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-semibold text-main">Phone Number</label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="DateOfBirth" class="form-label fw-semibold text-main">Date of Birth</label>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Gender" class="form-label fw-semibold text-main">Gender</label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">-- Select --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-semibold text-main">City</label>
+                            <input asp-for="City" class="form-control" />
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Address" class="form-label fw-semibold text-main">Street Address</label>
+                            <input asp-for="Address" class="form-control" />
+                        </div>
+                    </div>
+
+                    <span class="section-eyebrow mb-3"><i class="bi bi-briefcase-fill"></i> Professional Profile</span>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="Occupation" class="form-label fw-semibold text-main">Occupation</label>
+                            <input asp-for="Occupation" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Organization" class="form-label fw-semibold text-main">Organization / Company</label>
+                            <input asp-for="Organization" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Qualification" class="form-label fw-semibold text-main">Highest Qualification</label>
+                            <input asp-for="Qualification" class="form-control" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-giveaid btn-pill btn-lg px-5 shadow">
+                        <i class="bi bi-check2-circle me-2"></i> Save Profile Updates
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

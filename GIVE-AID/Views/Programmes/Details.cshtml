@@ -1,0 +1,131 @@
+@model GiveAid.Models.Programme
+@{
+    ViewData["Title"] = Model.Title + " - Programme Details";
+    bool isRegistered = ViewBag.IsRegistered as bool? ?? false;
+    int registeredCount = Model.Registrations != null ? Model.Registrations.Count(r => r.Status != "Cancelled") : 0;
+    bool isFull = registeredCount >= Model.MaxParticipants;
+}
+
+<!-- Page Header (Solid Luxury Tone, Zero Gradients) -->
+<div class="page-header-luxury">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge badge-accent-solid mb-3">@Model.Category</span>
+                <h1 class="page-header-title text-start mb-2">@Model.Title</h1>
+                <p class="text-white text-opacity-80 mb-0">
+                    Organized by <strong>@(Model.NGO?.Name ?? "Accredited NGO Partner")</strong> &bull;
+                    <i class="bi bi-geo-alt-fill text-danger ms-2 me-1"></i>@Model.Location
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                @if (isRegistered)
+                {
+                    <span class="badge badge-success-solid fs-6 px-4 py-2"><i class="bi bi-check-circle-fill me-2"></i>Already Registered</span>
+                }
+                else if (isFull)
+                {
+                    <span class="badge badge-danger-solid fs-6 px-4 py-2"><i class="bi bi-x-circle me-2"></i>Programme Full</span>
+                }
+                else if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <form asp-action="RegisterInterest" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="programmeId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-accent-giveaid btn-pill btn-lg px-4 shadow">
+                            <i class="bi bi-person-check-fill me-2"></i> Register Interest
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-primary-giveaid btn-pill btn-lg px-4 shadow" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Login to Register Interest
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-5">
+        <!-- Details Body Column -->
+        <div class="col-lg-8">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle mb-4">
+                <img src="@(string.IsNullOrEmpty(Model.ImagePath) ? "/images/placeholder.svg" : Model.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="img-fluid rounded-4 mb-4 w-100 shadow-sm" style="max-height: 420px; object-fit: cover;" alt="@Model.Title">
+
+                <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-card-text text-primary me-2"></i>Programme Overview</h4>
+                <p class="text-muted leading-relaxed mb-4 fs-5">@Model.Description</p>
+
+                <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-building text-primary me-2"></i>About NGO Host</h4>
+                <div class="p-4 bg-surface-elevated rounded-3 border border-subtle d-flex align-items-center gap-3">
+                    <img src="@(string.IsNullOrEmpty(Model.NGO?.LogoPath) ? "/images/placeholder.svg" : Model.NGO.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@Model.NGO?.Name" class="rounded-circle border border-2 border-subtle shadow-sm" style="width: 65px; height: 65px; object-fit: cover;">
+                    <div>
+                        <h6 class="fw-bold mb-1 text-main font-heading">@(Model.NGO?.Name ?? "Accredited NGO Partner")</h6>
+                        <p class="small text-muted mb-1 leading-relaxed">@Model.NGO?.Description</p>
+                        <a class="small text-primary fw-bold" asp-controller="Home" asp-action="NGODetails" asp-route-id="@Model.NGOId">View Verified NGO Profile &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Summary Column -->
+        <div class="col-lg-4">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-4 sticky-top" style="top: 95px;">
+                <h5 class="fw-bold text-main mb-3 font-heading">Event Details</h5>
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                        <span class="text-muted"><i class="bi bi-tag text-primary me-2"></i>Category:</span>
+                        <span class="fw-bold text-main">@Model.Category</span>
+                    </li>
+                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                        <span class="text-muted"><i class="bi bi-calendar-event text-primary me-2"></i>Start Date:</span>
+                        <span class="fw-bold text-main">@Model.StartDate.ToString("MMM dd, yyyy")</span>
+                    </li>
+                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                        <span class="text-muted"><i class="bi bi-calendar-check text-primary me-2"></i>End Date:</span>
+                        <span class="fw-bold text-main">@Model.EndDate.ToString("MMM dd, yyyy")</span>
+                    </li>
+                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                        <span class="text-muted"><i class="bi bi-geo-alt text-danger me-2"></i>Location:</span>
+                        <span class="fw-bold text-main">@Model.Location</span>
+                    </li>
+                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                        <span class="text-muted"><i class="bi bi-people text-info me-2"></i>Capacity:</span>
+                        <span class="fw-bold text-main">@registeredCount / @Model.MaxParticipants</span>
+                    </li>
+                </ul>
+
+                @if (isRegistered)
+                {
+                    <div class="p-3 bg-surface-elevated border border-success border-opacity-25 rounded-3 text-center text-success small">
+                        <i class="bi bi-check-circle-fill me-1"></i> You are registered for this event! Check your dashboard for updates.
+                    </div>
+                }
+                else if (!isFull)
+                {
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <form asp-action="RegisterInterest" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="programmeId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-accent-giveaid btn-pill btn-lg w-100 shadow">
+                                Register Interest Now
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary-giveaid btn-pill btn-lg w-100 shadow" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">
+                            Login to Register Interest
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

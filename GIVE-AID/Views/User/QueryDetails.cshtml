@@ -1,0 +1,74 @@
+@model GiveAid.Models.Query
+@{
+    ViewData["Title"] = "Query Thread - #QRY-" + Model.Id.ToString("D4");
+    string badgeClass = Model.Status switch
+    {
+        "Replied" => "badge-success-solid",
+        "In Progress" => "badge-primary-solid",
+        "Closed" => "badge-danger-solid",
+        _ => "badge-accent-solid"
+    };
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="mb-4">
+        <a class="btn btn-outline-giveaid btn-pill btn-sm mb-3" asp-controller="User" asp-action="MyQueries">&larr; Back to My Queries</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="badge @badgeClass me-2">@Model.Status</span>
+                <span class="badge badge-primary-solid me-2">Category: @Model.Category</span>
+                <h2 class="fw-bold text-main d-inline-block mb-0 font-heading">#QRY-@Model.Id.ToString("D4"): @Model.Subject</h2>
+            </div>
+            <small class="text-muted"><i class="bi bi-clock me-1"></i>Submitted on @Model.CreatedAt.ToString("f")</small>
+        </div>
+    </div>
+
+    <!-- Original Message -->
+    <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                You
+            </div>
+            <div>
+                <h6 class="fw-bold text-main mb-0">Original Message</h6>
+                <small class="text-muted">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</small>
+            </div>
+        </div>
+        <div class="p-3 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
+            @Model.Message
+        </div>
+    </div>
+
+    <!-- Admin Replies List -->
+    <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-reply-all-fill text-primary me-2"></i>Admin Responses (@Model.Replies.Count)</h4>
+
+    @if (!Model.Replies.Any())
+    {
+        <div class="bg-surface p-5 rounded-4 text-center text-muted border border-subtle">
+            <i class="bi bi-hourglass-split fs-2 text-warning d-block mb-2"></i>
+            <p class="mb-0">Our administrative support desk is reviewing your ticket. Replies will appear here as soon as an agent is assigned.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var r in Model.Replies.OrderBy(r => r.RepliedAt))
+        {
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-3 border-start border-4 border-primary">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                        <i class="bi bi-shield-check text-warning"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-primary">Give-AID Administrative Desk</h6>
+                        <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
+                    </div>
+                </div>
+                <div class="p-3 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
+                    @r.ReplyMessage
+                </div>
+            </div>
+        }
+    }
+</div>

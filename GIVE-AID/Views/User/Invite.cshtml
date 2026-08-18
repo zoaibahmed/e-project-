@@ -1,0 +1,55 @@
+@model GiveAid.ViewModels.InviteFriendViewModel
+@{
+    ViewData["Title"] = "Invite a Friend - Give-AID";
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
+                <div class="text-center mb-4 pb-3 border-bottom border-subtle">
+                    <div class="impact-stat-icon mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h3 class="fw-bold text-main font-heading">Spread Hope &amp; Invite Friends</h3>
+                    <p class="text-muted small">Invite friends, family, and colleagues to join Give-AID. Together we can expand our humanitarian reach!</p>
+                </div>
+
+                <form asp-action="Invite" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="FriendName" class="form-label fw-semibold text-main">Friend's Full Name *</label>
+                        <input asp-for="FriendName" class="form-control form-control-lg" placeholder="Alex Morgan" required />
+                        <span asp-validation-for="FriendName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="FriendEmail" class="form-label fw-semibold text-main">Friend's Email Address *</label>
+                        <input asp-for="FriendEmail" type="email" class="form-control form-control-lg" placeholder="alex@example.com" required />
+                        <span asp-validation-for="FriendEmail" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="PersonalMessage" class="form-label fw-semibold text-main">Personal Invitation Note (Optional)</label>
+                        <textarea asp-for="PersonalMessage" class="form-control form-control-lg" rows="4" placeholder="Add a personal note to your friend..."></textarea>
+                        <span asp-validation-for="PersonalMessage" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-giveaid btn-pill btn-lg w-100 py-3 shadow">
+                        <i class="bi bi-send-fill me-2"></i> Dispatch Email Invitation
+                    </button>
+                </form>
+
+                <div class="p-3 bg-surface-elevated rounded-3 border border-subtle mt-4 text-center">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1 text-primary"></i>
+                        Invitations generate a formatted humanitarian outreach email. In development mode, the invite is safely simulated and confirmed instantly.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

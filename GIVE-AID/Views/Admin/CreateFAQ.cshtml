@@ -1,0 +1,55 @@
+@model GiveAid.Models.FAQ
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add FAQ";
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="FAQs">&larr; Back to FAQs</a>
+    <h2 class="fw-bold text-dark mb-0">Add New FAQ Item</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="CreateFAQ" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Question" class="form-label fw-semibold">Question *</label>
+                <input asp-for="Question" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Category" class="form-label fw-semibold">Category *</label>
+                <select asp-for="Category" class="form-select" required>
+                    <option value="General">General</option>
+                    <option value="Donation">Donation</option>
+                    <option value="Programmes">Programmes</option>
+                    <option value="NGO">NGO Partnership</option>
+                    <option value="User Account">User Account</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="DisplayOrder" class="form-label fw-semibold">Display Order</label>
+                <input asp-for="DisplayOrder" type="number" class="form-control" value="1" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Answer" class="form-label fw-semibold">Answer *</label>
+                <textarea asp-for="Answer" class="form-control" rows="4" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" asp-for="IsActive" id="activeCheck" checked>
+                    <label class="form-check-label fw-semibold" for="activeCheck">Active Status</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Create FAQ</button>
+            </div>
+        </div>
+    </form>
+</div>

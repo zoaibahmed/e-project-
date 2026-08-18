@@ -1,0 +1,39 @@
+@model GiveAid.Models.AboutSection
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit About Section - " + Model.Title;
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="About">&larr; Back to About Management</a>
+    <h2 class="fw-bold text-dark mb-0">Edit Section: @Model.Title</h2>
+</div>
+
+<div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+    <form asp-action="EditAboutSection" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="SectionKey" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Title" class="form-label fw-semibold">Section Title *</label>
+                <input asp-for="Title" class="form-control" required />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Subtitle" class="form-label fw-semibold">Subtitle / Tagline</label>
+                <input asp-for="Subtitle" class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Content" class="form-label fw-semibold">Content Copy *</label>
+                <textarea asp-for="Content" class="form-control" rows="8" required></textarea>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary-giveaid px-4">Update Content Section</button>
+            </div>
+        </div>
+    </form>
+</div>

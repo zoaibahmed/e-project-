@@ -1,0 +1,53 @@
+@model GiveAid.Models.Donation
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Donation Details - " + Model.TransactionId;
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Donations">&larr; Back to Donations</a>
+    <h2 class="fw-bold text-dark mb-0">Donation Record: @Model.TransactionId</h2>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <h4 class="fw-bold text-teal mb-0">Transaction Summary</h4>
+                <span class="badge bg-success fs-6 px-3 py-2">@Model.Status</span>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted small fw-bold">Donor Information</h6>
+                    <p class="mb-1"><strong>Name:</strong> @Model.DonorName</p>
+                    <p class="mb-1"><strong>Email:</strong> @Model.DonorEmail</p>
+                    <p class="mb-1"><strong>Phone:</strong> @Model.DonorPhone</p>
+                    <p class="mb-0"><strong>User Account:</strong> @(Model.User != null ? Model.User.FullName + " (" + Model.User.Email + ")" : "Guest User")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-uppercase text-muted small fw-bold">Financial Details</h6>
+                    <p class="mb-1"><strong>Amount Donated:</strong> <span class="fs-4 fw-bold text-success">${@Model.Amount.ToString("N2")}</span></p>
+                    <p class="mb-1"><strong>Payment Method:</strong> @Model.PaymentMethod</p>
+                    <p class="mb-1"><strong>Card Holder:</strong> @Model.CardHolderName</p>
+                    <p class="mb-1"><strong>Masked Card:</strong> <code>@Model.MaskedCardNumber</code></p>
+                    <p class="mb-0"><strong>Last 4 Digits:</strong> <code>@Model.LastFourDigits</code></p>
+                </div>
+            </div>
+
+            <div class="p-3 bg-light rounded-3 border mb-4">
+                <h6 class="fw-bold text-dark mb-1">Designated Cause</h6>
+                <p class="mb-0"><strong>Title:</strong> @(Model.Cause?.Name ?? "General Cause")</p>
+                <p class="mb-0"><strong>Category:</strong> @(Model.Cause?.Category ?? "General")</p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">Recorded on @Model.DonatedAt.ToString("f") UTC</small>
+                <a class="btn btn-outline-secondary" asp-controller="Donate" asp-action="Receipt" asp-route-transactionId="@Model.TransactionId" target="_blank">
+                    <i class="bi bi-receipt me-1"></i> View Tax Receipt
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

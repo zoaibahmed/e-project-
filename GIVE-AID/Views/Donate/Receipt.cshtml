@@ -1,0 +1,98 @@
+@model GiveAid.Models.Donation
+@{
+    ViewData["Title"] = "Donation Receipt - " + Model.TransactionId;
+}
+
+<div class="container py-5">
+    <partial name="_Alerts" />
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle" id="printableReceipt">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center border-bottom border-subtle pb-4 mb-4">
+                    <div>
+                        <img src="~/images/logo.svg" alt="GiveAid" height="38" class="mb-2" />
+                        <p class="small text-muted mb-0">Official Tax-Deductible Contribution Certificate</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge badge-success-solid fs-6 px-3 py-2">VERIFIED</span>
+                        <p class="small text-muted mt-1 mb-0 font-monospace">@Model.TransactionId</p>
+                    </div>
+                </div>
+
+                <!-- Body Details -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <span class="section-eyebrow mb-1"><i class="bi bi-person-fill"></i> Donor Information</span>
+                        <p class="mb-1 text-main"><strong>Name:</strong> @Model.DonorName</p>
+                        <p class="mb-1 text-main"><strong>Email:</strong> @Model.DonorEmail</p>
+                        <p class="mb-0 text-main"><strong>Phone:</strong> @Model.DonorPhone</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="section-eyebrow mb-1"><i class="bi bi-credit-card-fill"></i> Transaction Details</span>
+                        <p class="mb-1 text-main"><strong>Date:</strong> @Model.DonatedAt.ToString("f") UTC</p>
+                        <p class="mb-1 text-main"><strong>Payment Method:</strong> @Model.PaymentMethod (@Model.MaskedCardNumber)</p>
+                        <p class="mb-0 text-main"><strong>Card Holder:</strong> @Model.CardHolderName</p>
+                    </div>
+                </div>
+
+                <!-- Cause Breakdown Table -->
+                <div class="table-responsive mb-4">
+                    <table class="table table-luxury align-middle">
+                        <thead>
+                            <tr>
+                                <th>Designated Welfare Cause</th>
+                                <th>Category</th>
+                                <th class="text-end">Amount Contributed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong class="text-main">@(Model.Cause?.Name ?? "General Welfare Cause")</strong>
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary-solid">@(Model.Cause?.Category ?? "Humanitarian")</span>
+                                </td>
+                                <td class="text-end fw-bold text-success fs-5">
+                                    $@Model.Amount.ToString("N2")
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" class="text-end fw-bold text-main">Total Disbursal:</td>
+                                <td class="text-end fw-bold text-primary fs-4 font-heading">$@Model.Amount.ToString("N2")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Footer Note -->
+                <div class="p-3 bg-surface-elevated rounded-3 text-muted small mb-4 border border-subtle leading-relaxed">
+                    <p class="mb-0"><strong>Official Tax Exemption Disclosure:</strong> Give-AID is a registered Non-Governmental Organization platform operating under section 501(c)(3) guidelines. No goods or services were provided in exchange for this financial contribution. Please retain this receipt for official tax filing and audit purposes.</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top border-subtle">
+                    <button type="button" class="btn btn-outline-giveaid btn-pill" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Print / Save PDF Receipt
+                    </button>
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a class="btn btn-primary-giveaid btn-pill" asp-controller="User" asp-action="MyDonations">
+                            <i class="bi bi-wallet2 me-1"></i> View Donation History
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary-giveaid btn-pill" asp-controller="Home" asp-action="Index">
+                            Return to Public Home
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

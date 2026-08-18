@@ -1,0 +1,82 @@
+@model GiveAid.Models.Query
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Query #QRY-" + Model.Id.ToString("D4");
+}
+
+<div class="mb-4">
+    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Queries">&larr; Back to Queries</a>
+    <h2 class="fw-bold text-dark mb-0">Query Ticket: #QRY-@Model.Id.ToString("D4")</h2>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- User Question -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-teal-subtle text-teal fw-bold">Category: @Model.Category</span>
+                <span class="badge bg-warning text-dark">Current Status: @Model.Status</span>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">@Model.Subject</h4>
+            <p class="text-muted small mb-3">Submitted by <strong>@(Model.User?.FullName ?? "User")</strong> (@(Model.User?.Email)) on @Model.CreatedAt.ToString("f")</p>
+            <div class="p-3 bg-light rounded-3 text-dark leading-relaxed">
+                @Model.Message
+            </div>
+        </div>
+
+        <!-- Previous Replies -->
+        <h5 class="fw-bold text-dark mb-3">Response History (@Model.Replies.Count)</h5>
+        @foreach (var r in Model.Replies.OrderBy(r => r.RepliedAt))
+        {
+            <div class="bg-white p-4 rounded-4 shadow-sm border mb-3 border-start border-4 border-teal">
+                <div class="d-flex justify-content-between mb-2">
+                    <strong class="text-teal">Admin Response (@(r.AdminUser?.FullName ?? "Admin"))</strong>
+                    <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
+                </div>
+                <div class="p-2 text-dark">
+                    @r.ReplyMessage
+                </div>
+            </div>
+        }
+
+        <!-- Admin Reply Form -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mt-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-reply-fill text-teal me-2"></i>Post Admin Response</h5>
+
+            <form asp-action="ReplyQuery" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="queryId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Reply Message *</label>
+                    <textarea name="replyMessage" class="form-control" rows="4" placeholder="Type your response here..." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Update Ticket Status</label>
+                    <select name="newStatus" class="form-select">
+                        <option value="Replied" selected>Replied</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary-giveaid px-4">
+                    <i class="bi bi-send-fill me-1"></i> Send Reply &amp; Notify User Email
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Info Sidebar -->
+    <div class="col-lg-4">
+        <div class="bg-white p-4 rounded-4 shadow-sm border sticky-top" style="top: 90px;">
+            <h5 class="fw-bold text-dark mb-3">User Contact Info</h5>
+            <p class="mb-1"><strong>Name:</strong> @(Model.User?.FullName ?? "N/A")</p>
+            <p class="mb-1"><strong>Email:</strong> @(Model.User?.Email ?? "N/A")</p>
+            <p class="mb-1"><strong>Phone:</strong> @(Model.User?.PhoneNumber ?? "N/A")</p>
+            <p class="mb-3"><strong>City:</strong> @(Model.User?.City ?? "N/A")</p>
+            <a class="btn btn-outline-secondary btn-sm w-100" asp-controller="Admin" asp-action="UserDetails" asp-route-id="@Model.UserId">View Full Profile</a>
+        </div>
+    </div>
+</div>

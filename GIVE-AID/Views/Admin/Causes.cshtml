@@ -1,0 +1,72 @@
+@model IEnumerable<GiveAid.Models.Cause>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cause Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0"><i class="bi bi-heart-pulse text-teal me-2"></i>Welfare Causes</h2>
+        <p class="text-muted small mb-0">Manage causes, goal targets, raised amounts, and images.</p>
+    </div>
+    <a class="btn btn-primary-giveaid" asp-controller="Admin" asp-action="CreateCause">
+        <i class="bi bi-plus-circle me-1"></i> Add New Cause
+    </a>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm border overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Image</th>
+                    <th>Cause Title</th>
+                    <th>Category</th>
+                    <th>Goal Target</th>
+                    <th>Amount Raised</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cause in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@(string.IsNullOrEmpty(cause.ImagePath) ? "https://images.unsplash.com/photo-1547683905-f686c993aae5?w=100&q=80" : cause.ImagePath)" class="rounded-3" style="width: 50px; height: 50px; object-fit: cover;" alt="@cause.Name">
+                        </td>
+                        <td><strong class="text-dark">@cause.Name</strong></td>
+                        <td><span class="badge bg-teal-subtle text-teal">@cause.Category</span></td>
+                        <td>${@cause.GoalAmount.ToString("N0")}</td>
+                        <td class="fw-bold text-success">${@cause.AmountRaised.ToString("N0")}</td>
+                        <td style="width: 150px;">
+                            <small class="fw-bold">@cause.ProgressPercentage.ToString("F0")%</small>
+                            <div class="progress progress-giveaid" style="height: 6px;">
+                                <div class="progress-bar" style="width: @cause.ProgressPercentage%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (cause.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary me-1" asp-controller="Admin" asp-action="EditCause" asp-route-id="@cause.Id">Edit</a>
+                            <form asp-action="DeleteCause" method="post" class="d-inline" onsubmit="return confirm('Delete this cause?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@cause.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,104 @@
+@model IEnumerable<GiveAid.Models.FAQ>
+@{
+    ViewData["Title"] = "Help Centre & FAQs - Give-AID";
+    var selectedCategory = ViewBag.SelectedCategory as string ?? "All";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>24/7 Knowledge Base &bull; Support &amp; FAQ Guidance</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Help Centre &amp; <span class="text-primary">FAQs</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle mb-4">
+            Find answers to common questions about donation processing, tax certificates, NGO accreditation, and volunteer registrations.
+        </p>
+
+        <!-- Live Instant Search Bar -->
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden bg-surface p-1 border border-subtle">
+                    <input type="text" id="faqLiveSearch" class="form-control border-0 ps-4 bg-transparent text-main" placeholder="Type keywords to filter questions instantly..." value="@searchTerm">
+                    <span class="input-group-text bg-transparent border-0 pe-3 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <!-- Category Tabs -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        <a class="btn @(selectedCategory == "All" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-pill px-4" asp-controller="Home" asp-action="HelpCentre" asp-route-category="All" asp-route-search="@searchTerm">All Categories</a>
+        @foreach (var cat in categories)
+        {
+            <a class="btn @(selectedCategory == cat ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-pill px-4" asp-controller="Home" asp-action="HelpCentre" asp-route-category="@cat" asp-route-search="@searchTerm">@cat</a>
+        }
+    </div>
+
+    <div id="faqNoResults" class="empty-state-luxury my-5" style="display: none;">
+        <i class="bi bi-question-circle empty-state-icon"></i>
+        <h4 class="fw-bold text-main font-heading">No Matching Questions Found</h4>
+        <p class="text-muted">Try using different search keywords or reach out directly to our team.</p>
+        <a class="btn btn-primary-giveaid btn-pill px-4 mt-2" asp-controller="Home" asp-action="Contact">Contact Support Desk</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-5">
+            <i class="bi bi-question-circle empty-state-icon"></i>
+            <h4 class="fw-bold text-main font-heading">No FAQs Available</h4>
+            <p class="text-muted">There are no questions listed under this category at the moment.</p>
+            <a class="btn btn-outline-giveaid btn-pill px-4" asp-controller="Home" asp-action="Contact">Ask a Question</a>
+        </div>
+    }
+    else
+    {
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="accordion accordion-luxury" id="faqAccordion">
+                    @{ int index = 0; }
+                    @foreach (var faq in Model)
+                    {
+                        index++;
+                        string collapseId = $"faqCollapse{index}";
+                        string headingId = $"faqHeading{index}";
+
+                        <div class="accordion-item faq-accordion-item">
+                            <h2 class="accordion-header" id="@headingId">
+                                <button class="accordion-button @(index == 1 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(index == 1 ? "true" : "false")" aria-controls="@collapseId">
+                                    <span class="badge badge-primary-solid me-3">@faq.Category</span>
+                                    <span class="text-main fw-bold">@faq.Question</span>
+                                </button>
+                            </h2>
+                            <div id="@collapseId" class="accordion-collapse collapse @(index == 1 ? "show" : "")" aria-labelledby="@headingId" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body border-top border-subtle">
+                                    @faq.Answer
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Still Need Help Box -->
+                <div class="p-4 p-md-5 bg-surface rounded-4 border border-subtle text-center mt-5 shadow-sm">
+                    <h4 class="fw-bold text-main mb-2 font-heading">Still Have Questions?</h4>
+                    <p class="text-muted mb-4">Our donor relations and NGO partnership team are available 24/7 to support you.</p>
+                    <a class="btn btn-primary-giveaid btn-pill px-5" asp-controller="Home" asp-action="Contact">
+                        <i class="bi bi-chat-dots-fill me-2"></i> Submit Inquiry Ticket
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,49 @@
+@model IEnumerable<GiveAid.Models.NGO>
+@{
+    ViewData["Title"] = "Accredited NGO Network - Give-AID";
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Verified 501(c)(3) &bull; 140+ Accredited NGOs</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Accredited <span class="text-primary">NGO Network</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle">
+            Connecting certified non-profit organizations on the frontline of emergency disaster relief, community healthcare, child literacy, and social rehabilitation.
+        </p>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <div class="row g-4">
+        @foreach (var ngo in Model)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="giveaid-card-luxury p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="@(string.IsNullOrEmpty(ngo.LogoPath) ? "/images/placeholder.svg" : ngo.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@ngo.Name" class="rounded-circle border border-2 border-subtle shadow-sm" style="width: 65px; height: 65px; object-fit: cover;">
+                        <div>
+                            <span class="badge badge-success-solid mb-1"><i class="bi bi-patch-check-fill me-1"></i>Verified NGO</span>
+                            <h5 class="fw-bold text-main mb-0 font-heading">@ngo.Name</h5>
+                            <small class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>@ngo.City</small>
+                        </div>
+                    </div>
+                    <p class="card-desc-luxury mb-4 leading-relaxed">@ngo.Description</p>
+                    <div class="border-top border-subtle pt-3 d-flex justify-content-between align-items-center mt-auto">
+                        <span class="badge badge-primary-solid"><i class="bi bi-calendar3-event me-1"></i>@(ngo.Programmes?.Count ?? 0) Active Drives</span>
+                        <a class="btn btn-outline-giveaid btn-pill btn-sm" asp-controller="Home" asp-action="NGODetails" asp-route-id="@ngo.Id">
+                            View Profile &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

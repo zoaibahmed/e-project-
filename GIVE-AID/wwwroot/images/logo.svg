@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" width="240" height="60">
+  <defs>
+    <style>
+      .logo-icon-bg { fill: #0f766e; }
+      .logo-heart { fill: #f59e0b; }
+      .logo-hands { fill: #ffffff; }
+      .logo-text-give { fill: #0f172a; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.03em; }
+      .logo-text-aid { fill: #d97706; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.03em; }
+      .logo-tagline { fill: #64748b; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
+      
+      [data-theme="dark"] .logo-text-give { fill: #f8fafc; }
+      [data-theme="dark"] .logo-text-aid { fill: #f59e0b; }
+      [data-theme="dark"] .logo-tagline { fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <!-- Crest Icon -->
+  <g transform="translate(6, 6)">
+    <!-- Shield / Rounded Squircle Background -->
+    <rect width="48" height="48" rx="14" class="logo-icon-bg" />
+    
+    <!-- Heart Symbol -->
+    <path d="M24 37.5 C24 37.5 12 30 12 21.5 C12 17.5 15 14.5 19 14.5 C21.5 14.5 23 16 24 17.5 C25 16 26.5 14.5 29 14.5 C33 14.5 36 17.5 36 21.5 C36 30 24 37.5 24 37.5 Z" class="logo-heart" />
+    
+    <!-- Helping Hands / Hugging Wings Accent inside Heart -->
+    <path d="M24 23 C21 20 17 21 16 23 C15 25 17 28 24 34 C31 28 33 25 32 23 C31 21 27 20 24 23 Z" class="logo-hands" opacity="0.95" />
+    
+    <!-- Sparkle / Beacon Star -->
+    <circle cx="36" cy="12" r="3" fill="#f59e0b" />
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="66" y="36" class="logo-text-give">Give<tspan class="logo-text-aid">Aid</tspan></text>
+  <text x="67" y="49" class="logo-tagline">HUMANITARIAN RELIEF</text>
+</svg>

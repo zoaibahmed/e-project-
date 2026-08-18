@@ -1,0 +1,122 @@
+@model IEnumerable<GiveAid.Models.Programme>
+@{
+    ViewData["Title"] = "Welfare Programmes - Give-AID";
+    var selectedCategory = ViewBag.SelectedCategory as string ?? "All";
+    var selectedNGO = ViewBag.SelectedNGO as int? ?? 0;
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var categories = ViewBag.Categories as string[] ?? new string[0];
+    var ngos = ViewBag.NGOs as List<GiveAid.Models.NGO> ?? new List<GiveAid.Models.NGO>();
+}
+
+<!-- 1. Theme-Adaptive Luxury Page Hero -->
+<section class="page-hero-luxury text-center">
+    <div class="container">
+        <div class="page-hero-badge-pill mx-auto">
+            <span class="live-beacon-dot"></span>
+            <span>Volunteer Initiatives &bull; 24+ Active Relief Drives</span>
+        </div>
+        <h1 class="page-hero-luxury-title">
+            Humanitarian Programmes &amp; <span class="text-primary">Drives</span>
+        </h1>
+        <p class="page-hero-luxury-subtitle mb-4">
+            Participate directly in community development, emergency relief operations, mobile clinics, and educational empowerment worldwide.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                <form asp-action="Index" method="get" class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden bg-surface p-1 border border-subtle">
+                    <input type="text" name="search" class="form-control border-0 ps-4 bg-transparent text-main" placeholder="Search programmes by title or location..." value="@searchTerm">
+                    <button class="btn btn-accent-giveaid btn-pill px-4 fw-bold" type="submit">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <partial name="_Alerts" />
+
+    <!-- Filters Row -->
+    <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-4">
+        <form asp-action="Index" method="get" class="row g-3 align-items-center">
+            <div class="col-md-5">
+                <label class="form-label small fw-bold text-muted mb-1">Filter by Category</label>
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                    <option value="All" selected="@(selectedCategory == "All")">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat" selected="@(selectedCategory == cat)">@cat</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-5">
+                <label class="form-label small fw-bold text-muted mb-1">Filter by NGO Partner</label>
+                <select name="ngoId" class="form-select" onchange="this.form.submit()">
+                    <option value="0" selected="@(selectedNGO == 0)">All NGO Partners</option>
+                    @foreach (var ngo in ngos)
+                    {
+                        <option value="@ngo.Id" selected="@(selectedNGO == ngo.Id)">@ngo.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <a class="btn btn-outline-giveaid w-100 btn-pill" asp-controller="Programmes" asp-action="Index">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state-luxury my-5">
+            <i class="bi bi-calendar-x empty-state-icon"></i>
+            <h4 class="fw-bold text-main font-heading">No Programmes Found</h4>
+            <p class="text-muted">No welfare initiatives match your search or category filter.</p>
+            <a class="btn btn-outline-giveaid btn-pill px-4 mt-2" asp-controller="Programmes" asp-action="Index">View All Programmes</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var prog in Model)
+            {
+                int registeredCount = prog.Registrations != null ? prog.Registrations.Count(r => r.Status != "Cancelled") : 0;
+                <div class="col-lg-4 col-md-6">
+                    <div class="giveaid-card-luxury">
+                        <div class="card-media-wrapper">
+                            <img src="@(string.IsNullOrEmpty(prog.ImagePath) ? "/images/placeholder.svg" : prog.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@prog.Title">
+                            <span class="card-badge-floating">@prog.Category</span>
+                        </div>
+                        <div class="card-body-luxury">
+                            <div class="card-meta-host">
+                                <i class="bi bi-patch-check-fill text-primary"></i> @(prog.NGO?.Name ?? "Accredited NGO Partner")
+                            </div>
+
+                            <h5 class="card-title-luxury">@prog.Title</h5>
+                            <p class="card-desc-luxury">@prog.Description</p>
+                            
+                            <div class="p-3 bg-surface-elevated rounded-3 mb-3 small text-muted border border-subtle">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>@prog.Location.Split(',')[0]</span>
+                                    <span><i class="bi bi-calendar-range-fill text-primary me-1"></i>@prog.StartDate.ToString("MMM dd") - @prog.EndDate.ToString("MMM dd")</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-people-fill text-info me-1"></i>Volunteers</span>
+                                    <strong class="text-main">@registeredCount / @prog.MaxParticipants Enrolled</strong>
+                                </div>
+                            </div>
+                            
+                            <a class="btn btn-primary-giveaid btn-pill w-100" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
+                                View Details &amp; Register Interest
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
