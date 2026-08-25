@@ -48,14 +48,14 @@
             @foreach (var img in Model)
             {
                 <div class="col-lg-4 col-md-6">
-                    <div class="giveaid-card-luxury overflow-hidden h-100 d-flex flex-column">
-                        <div class="card-media-wrapper" style="height: 260px;">
+                    <div class="giveaid-card-luxury card-tiltable overflow-hidden h-100 d-flex flex-column">
+                        <div class="card-media-wrapper" style="height: 270px;">
                             <img src="@(string.IsNullOrEmpty(img.ImagePath) ? "/images/placeholder.svg" : img.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@img.Title">
                             <span class="card-badge-floating">@img.Category</span>
                         </div>
-                        <div class="card-body-luxury flex-grow-1">
+                        <div class="card-body-luxury flex-grow-1 p-4">
                             <h5 class="card-title-luxury mb-2 font-heading">@img.Title</h5>
-                            <p class="card-desc-luxury mb-0">@img.Description</p>
+                            <p class="card-desc-luxury mb-0 text-muted small leading-relaxed">@img.Description</p>
                         </div>
                     </div>
                 </div>

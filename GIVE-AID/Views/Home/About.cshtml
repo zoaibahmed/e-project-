@@ -12,35 +12,90 @@
     var supportersSummary = aboutSections.ContainsKey("SupportersSummary") ? aboutSections["SupportersSummary"] : null;
 }
 
-<!-- 1. Theme-Adaptive Luxury Page Hero -->
-<section class="page-hero-luxury text-center">
-    <div class="container">
-        <div class="page-hero-badge-pill mx-auto">
+<!-- 1. World-Class Luxury Cinematic About Hero -->
+<section class="about-hero-cinematic text-center position-relative overflow-hidden">
+    <div class="about-hero-bg-media">
+        <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&q=80" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="GiveAid Global Relief" class="about-hero-img">
+        <div class="about-hero-scrim"></div>
+    </div>
+    
+    <div class="container position-relative py-5" style="z-index: 3;">
+        <div class="hero-beacon-pill mx-auto mb-3">
             <span class="live-beacon-dot"></span>
-            <span>Transparent Humanitarian Platform &bull; Founded 2021</span>
+            <span>Global Humanitarian Network &bull; 100% Direct Disbursal Guarantee</span>
         </div>
-        <h1 class="page-hero-luxury-title">
-            Uniting Humanity for <span class="text-primary">Lasting Impact</span>
+        
+        <h1 class="hero-headline-grand mb-3 font-heading">
+            Driven by Compassion, <br class="d-none d-md-inline" />
+            <span class="hero-highlight-amber">Guided by Radical Transparency</span>
         </h1>
-        <p class="page-hero-luxury-subtitle">
-            Connecting compassionate individuals with certified non-profit organizations to transform lives through healthcare, child literacy, poverty eradication, and emergency relief.
+        
+        <p class="hero-subheadline-editorial mx-auto mb-4" style="max-width: 820px;">
+            Give-AID connects compassionate individuals with accredited non-profit organizations on the frontline of emergency disaster relief, community healthcare, child literacy, and social rehabilitation.
         </p>
+
+        <!-- 4 Quick-Impact Metric Badges -->
+        <div class="row g-3 justify-content-center mb-5" style="max-width: 960px; margin: 0 auto;">
+            <div class="col-6 col-md-3">
+                <div class="about-hero-stat-card">
+                    <div class="stat-icon-wrap text-success"><i class="bi bi-shield-check"></i></div>
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Disbursal Audited</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="about-hero-stat-card">
+                    <div class="stat-icon-wrap text-primary"><i class="bi bi-building"></i></div>
+                    <div class="stat-number">140+</div>
+                    <div class="stat-label">Accredited NGOs</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="about-hero-stat-card">
+                    <div class="stat-icon-wrap text-warning"><i class="bi bi-heart-pulse-fill"></i></div>
+                    <div class="stat-number">85,000+</div>
+                    <div class="stat-label">Lives Touched</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="about-hero-stat-card">
+                    <div class="stat-icon-wrap text-info"><i class="bi bi-globe-americas"></i></div>
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Countries Active</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Pills for About Subsections -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="#howWeHelpTrack" class="btn btn-accent-giveaid btn-pill px-3 shadow-sm"><i class="bi bi-play-circle-fill me-1"></i> How We Deliver Aid</a>
+            <a href="#whatwedo" class="btn btn-outline-giveaid btn-pill px-3">What We Do</a>
+            <a href="#mission" class="btn btn-outline-giveaid btn-pill px-3">Our Mission</a>
+            <a href="#achievements" class="btn btn-outline-giveaid btn-pill px-3">Achievements</a>
+            <a href="#team" class="btn btn-outline-giveaid btn-pill px-3">Leadership Team</a>
+            <a href="#supporters" class="btn btn-outline-giveaid btn-pill px-3">Supporters</a>
+            <a href="#careers" class="btn btn-outline-giveaid btn-pill px-3">Careers With Us</a>
+        </div>
     </div>
 </section>
 
 <div class="container">
     <partial name="_Alerts" />
+</div>
 
-    <!-- Navigation Pills for About Subsections -->
-    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
-        <a href="#whatwedo" class="btn btn-outline-giveaid btn-pill btn-sm px-3">What We Do</a>
-        <a href="#mission" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Our Mission</a>
-        <a href="#achievements" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Achievements</a>
-        <a href="#team" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Leadership Team</a>
-        <a href="#supporters" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Supporters</a>
-        <a href="#careers" class="btn btn-outline-giveaid btn-pill btn-sm px-3">Careers With Us</a>
+<!-- SCROLL VIDEO — Full-Screen Sticky Canvas for How We Help -->
+<div id="howWeHelpTrack" class="scrub-track" data-frames-base="/frames/how_we_help/frame_" data-total-frames="550">
+    <div class="scrub-sticky-wrap">
+        <canvas id="howWeHelpCanvas" class="scrub-canvas"></canvas>
+        <div class="scrub-overlay-text">
+            <span class="scrub-eyebrow" id="howWeHelpBadge"><i class="bi bi-truck-front-fill me-2"></i>How We Deliver Aid</span>
+            <h2 class="scrub-headline" id="howWeHelpHeadline">The Journey of Your Contribution</h2>
+            <p class="scrub-subline" id="howWeHelpSubline">Scroll down to experience how donations mobilize relief fleets and reach families in need.</p>
+        </div>
     </div>
+</div>
 
+<div class="container mt-5">
     <!-- 1. What We Do -->
     <section id="whatwedo" class="mb-5 py-4 reveal-on-scroll">
         <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">

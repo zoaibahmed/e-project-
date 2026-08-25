@@ -40,12 +40,14 @@ namespace GiveAid.Services
                 using var client = new SmtpClient(smtpHost, port)
                 {
                     Credentials = new NetworkCredential(smtpUser, smtpPass),
-                    EnableSsl = true
+                    EnableSsl = true,
+                    DeliveryMethod = SmtpDeliveryMethod.Network,
+                    UseDefaultCredentials = false
                 };
 
                 var mailMessage = new MailMessage
                 {
-                    From = new MailAddress(fromEmail, "Give-AID Platform"),
+                    From = new MailAddress(fromEmail, "Give-AID Security Desk"),
                     Subject = subject,
                     Body = htmlBody,
                     IsBodyHtml = true
@@ -59,6 +61,44 @@ namespace GiveAid.Services
             {
                 _logger.LogError(ex, "Failed to send email to {ToEmail}. Fallback logged safely.", toEmail);
             }
+        }
+
+        public async Task SendOtpVerificationEmailAsync(string toEmail, string userName, string otpCode, string purpose)
+        {
+            string actionText = purpose == "Register" ? "verify your account registration" : "securely sign in to your Give-AID account";
+            string subject = $"[{otpCode}] Your Give-AID Security Verification Code";
+
+            string body = $@"
+                <div style='font-family: Arial, sans-serif; background-color: #f8fafc; padding: 40px 20px; color: #1e293b;'>
+                    <div style='max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0;'>
+                        <div style='background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); padding: 32px 24px; text-align: center;'>
+                            <h1 style='color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;'>Give-AID Security Verification</h1>
+                            <p style='color: #ccfbf1; margin: 8px 0 0 0; font-size: 14px;'>Together, We Can Make a Difference</p>
+                        </div>
+                        <div style='padding: 32px 28px;'>
+                            <p style='font-size: 16px; margin: 0 0 16px 0;'>Hello <strong>{userName}</strong>,</p>
+                            <p style='font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px 0;'>
+                                Use the following One-Time Password (OTP) to {actionText}. This code is valid for <strong>10 minutes</strong>.
+                            </p>
+                            <div style='background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; margin: 0 0 24px 0;'>
+                                <span style='font-family: monospace, Courier, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #0f766e; display: inline-block;'>{otpCode}</span>
+                            </div>
+                            <div style='background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; margin: 0 0 24px 0;'>
+                                <p style='margin: 0; font-size: 13px; color: #92400e; line-height: 1.5;'>
+                                    <strong>Security Notice:</strong> Never share this OTP with anyone. Give-AID staff will never ask for your verification code.
+                                </p>
+                            </div>
+                            <p style='font-size: 13px; color: #64748b; line-height: 1.5; margin: 0;'>
+                                If you did not request this verification code, please ignore this email or reach out to our security desk immediately.
+                            </p>
+                        </div>
+                        <div style='background-color: #f8fafc; border-top: 1px solid #f1f5f9; padding: 20px; text-align: center;'>
+                            <p style='margin: 0; font-size: 12px; color: #94a3b8;'>&copy; {DateTime.UtcNow.Year} Give-AID Humanitarian Aid Platform. All rights reserved.</p>
+                        </div>
+                    </div>
+                </div>";
+
+            await SendEmailAsync(toEmail, subject, body);
         }
 
         public async Task SendWelcomeEmailAsync(string toEmail, string fullName)

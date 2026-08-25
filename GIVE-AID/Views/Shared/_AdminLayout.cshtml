@@ -35,7 +35,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <!-- Custom Cursor -->
+    <!-- Custom Luxury Cursor -->
     <div id="cursor-dot" class="cursor-dot"></div>
     <div id="cursor-ring" class="cursor-ring"></div>
 
@@ -89,6 +89,11 @@
                 <a class="admin-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Donations" ? "active" : "")" asp-controller="Admin" asp-action="Donations">
                     <i class="bi bi-cash-stack"></i>
                     <span>Donation Ledger</span>
+                </a>
+
+                <a class="admin-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Chat" ? "active" : "")" asp-controller="Admin" asp-action="Chat">
+                    <i class="bi bi-chat-dots-fill text-primary"></i>
+                    <span>Live Chat Desk</span>
                 </a>
 
                 <a class="admin-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Queries" ? "active" : "")" asp-controller="Admin" asp-action="Queries">

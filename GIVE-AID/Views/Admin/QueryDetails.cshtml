@@ -2,81 +2,128 @@
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Manage Query #QRY-" + Model.Id.ToString("D4");
+    string badgeClass = Model.Status switch
+    {
+        "Replied" => "badge-success-solid",
+        "In Progress" => "badge-primary-solid",
+        "Closed" => "badge-danger-solid",
+        _ => "badge-accent-solid"
+    };
 }
 
 <div class="mb-4">
-    <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Admin" asp-action="Queries">&larr; Back to Queries</a>
-    <h2 class="fw-bold text-dark mb-0">Query Ticket: #QRY-@Model.Id.ToString("D4")</h2>
+    <a class="btn btn-outline-giveaid btn-pill btn-sm mb-2" asp-controller="Admin" asp-action="Queries">&larr; Back to Queries</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom border-subtle">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge @badgeClass">@Model.Status</span>
+                <span class="badge badge-primary-solid">@Model.Category</span>
+                <code class="fw-bold text-main">#QRY-@Model.Id.ToString("D4")</code>
+            </div>
+            <h2 class="fw-bold text-main mb-0 font-heading">@Model.Subject</h2>
+        </div>
+        <small class="text-muted"><i class="bi bi-clock me-1"></i>Raised on @Model.CreatedAt.ToString("f")</small>
+    </div>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <!-- User Question -->
-        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="badge bg-teal-subtle text-teal fw-bold">Category: @Model.Category</span>
-                <span class="badge bg-warning text-dark">Current Status: @Model.Status</span>
+        <!-- User Inquiry Card -->
+        <div class="admin-card mb-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                    @(string.IsNullOrEmpty(Model.User?.FirstName) ? "U" : Model.User.FirstName.Substring(0, 1))
+                </div>
+                <div>
+                    <h6 class="fw-bold text-main mb-0 font-heading">User Message &bull; @(Model.User?.FullName ?? "User")</h6>
+                    <small class="text-muted">@(Model.User?.Email) &bull; Submitted @Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</small>
+                </div>
             </div>
-            <h4 class="fw-bold text-dark mb-2">@Model.Subject</h4>
-            <p class="text-muted small mb-3">Submitted by <strong>@(Model.User?.FullName ?? "User")</strong> (@(Model.User?.Email)) on @Model.CreatedAt.ToString("f")</p>
-            <div class="p-3 bg-light rounded-3 text-dark leading-relaxed">
+            <div class="p-4 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
                 @Model.Message
             </div>
         </div>
 
-        <!-- Previous Replies -->
-        <h5 class="fw-bold text-dark mb-3">Response History (@Model.Replies.Count)</h5>
-        @foreach (var r in Model.Replies.OrderBy(r => r.RepliedAt))
+        <!-- Previous Responses -->
+        <h5 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-reply-all-fill text-primary me-2"></i>Response History (@Model.Replies.Count)</h5>
+        @if (!Model.Replies.Any())
         {
-            <div class="bg-white p-4 rounded-4 shadow-sm border mb-3 border-start border-4 border-teal">
-                <div class="d-flex justify-content-between mb-2">
-                    <strong class="text-teal">Admin Response (@(r.AdminUser?.FullName ?? "Admin"))</strong>
-                    <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
-                </div>
-                <div class="p-2 text-dark">
-                    @r.ReplyMessage
-                </div>
+            <div class="admin-card text-center text-muted py-4 mb-4">
+                <i class="bi bi-chat-left-dots fs-3 d-block mb-1 text-muted opacity-50"></i>
+                <span>No replies posted yet. Use the response form below to reply to this ticket.</span>
             </div>
+        }
+        else
+        {
+            @foreach (var r in Model.Replies.OrderBy(r => r.RepliedAt))
+            {
+                <div class="admin-card mb-3 border-start border-4 border-primary">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-primary"><i class="bi bi-shield-check me-1"></i> Admin Response (@(r.AdminUser?.FullName ?? "Administrator"))</strong>
+                        <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
+                    </div>
+                    <div class="p-3 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
+                        @r.ReplyMessage
+                    </div>
+                </div>
+            }
         }
 
         <!-- Admin Reply Form -->
-        <div class="bg-white p-4 rounded-4 shadow-sm border mt-4">
-            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-reply-fill text-teal me-2"></i>Post Admin Response</h5>
+        <div class="admin-card mt-4">
+            <h5 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-send-fill text-primary me-2"></i>Post Official Admin Response</h5>
 
             <form asp-action="ReplyQuery" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="queryId" value="@Model.Id" />
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Reply Message *</label>
-                    <textarea name="replyMessage" class="form-control" rows="4" placeholder="Type your response here..." required></textarea>
+                    <label class="form-label fw-semibold text-main">Response Message *</label>
+                    <textarea name="replyMessage" class="form-control" rows="5" placeholder="Type your official administrative response to the user here..." required></textarea>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Update Ticket Status</label>
-                    <select name="newStatus" class="form-select">
-                        <option value="Replied" selected>Replied</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Closed">Closed</option>
-                    </select>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-main">Update Ticket Status</label>
+                        <select name="newStatus" class="form-select">
+                            <option value="Replied" selected>Replied (Default)</option>
+                            <option value="In Progress">In Progress (Investigating)</option>
+                            <option value="Closed">Closed (Resolved)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary-giveaid px-4">
-                    <i class="bi bi-send-fill me-1"></i> Send Reply &amp; Notify User Email
+                <button type="submit" class="btn btn-primary-giveaid btn-pill px-4 fw-bold shadow-sm">
+                    <i class="bi bi-send-fill me-1"></i> Send Reply &amp; Notify User Email &rarr;
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- User Info Sidebar -->
+    <!-- User Information Sidebar -->
     <div class="col-lg-4">
-        <div class="bg-white p-4 rounded-4 shadow-sm border sticky-top" style="top: 90px;">
-            <h5 class="fw-bold text-dark mb-3">User Contact Info</h5>
-            <p class="mb-1"><strong>Name:</strong> @(Model.User?.FullName ?? "N/A")</p>
-            <p class="mb-1"><strong>Email:</strong> @(Model.User?.Email ?? "N/A")</p>
-            <p class="mb-1"><strong>Phone:</strong> @(Model.User?.PhoneNumber ?? "N/A")</p>
-            <p class="mb-3"><strong>City:</strong> @(Model.User?.City ?? "N/A")</p>
-            <a class="btn btn-outline-secondary btn-sm w-100" asp-controller="Admin" asp-action="UserDetails" asp-route-id="@Model.UserId">View Full Profile</a>
+        <div class="admin-card sticky-top" style="top: 90px;">
+            <h5 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-person-badge text-primary me-2"></i>User Profile Info</h5>
+            <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom border-subtle">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                    @(string.IsNullOrEmpty(Model.User?.FirstName) ? "U" : Model.User.FirstName.Substring(0, 1))
+                </div>
+                <div>
+                    <h6 class="fw-bold text-main mb-0">@(Model.User?.FullName ?? "N/A")</h6>
+                    <small class="text-muted">Member since @(Model.User?.CreatedAt.ToString("MMM yyyy") ?? "N/A")</small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column gap-2 small text-muted mb-4">
+                <div><span class="text-main fw-semibold">Email:</span> @(Model.User?.Email ?? "N/A")</div>
+                <div><span class="text-main fw-semibold">Phone:</span> @(Model.User?.PhoneNumber ?? "Not provided")</div>
+                <div><span class="text-main fw-semibold">City / Location:</span> @(Model.User?.City ?? "Not provided")</div>
+                <div><span class="text-main fw-semibold">Occupation:</span> @(Model.User?.Occupation ?? "Not provided")</div>
+            </div>
+
+            <a class="btn btn-outline-giveaid btn-pill btn-sm w-100 fw-semibold" asp-controller="Admin" asp-action="UserDetails" asp-route-id="@Model.UserId">
+                <i class="bi bi-box-arrow-up-right me-1"></i> View Full User Profile
+            </a>
         </div>
     </div>
 </div>

@@ -31,7 +31,34 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <!-- Custom Cursor -->
+    <!-- World-Class Luxury Lottie Preloader (Plays on site open & refresh only) -->
+    <div id="giveaid-preloader" class="giveaid-preloader-overlay">
+        <div class="preloader-content-wrap text-center">
+            <div id="preloader-lottie-container" class="preloader-lottie-box"></div>
+            <div class="preloader-brand-title">
+                <span class="preloader-logo-text">Give<span class="text-primary">-AID</span></span>
+            </div>
+            <p class="preloader-caption">Together, We Can Make a Difference</p>
+            <div class="preloader-progress-track">
+                <div class="preloader-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            try {
+                if (sessionStorage.getItem('giveaid_preloader_shown')) {
+                    var el = document.getElementById('giveaid-preloader');
+                    if (el) {
+                        el.style.display = 'none';
+                        el.remove();
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Custom Luxury Cursor -->
     <div id="cursor-dot" class="cursor-dot"></div>
     <div id="cursor-ring" class="cursor-ring"></div>
 
@@ -46,9 +73,13 @@
     <!-- Footer -->
     <partial name="_Footer" />
 
+    <!-- AI Chatbot Assistant & Live Support -->
+    <partial name="_Chatbot" />
+
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
     <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

@@ -57,5 +57,10 @@ namespace GiveAid.ViewModels
         [Compare("Password", ErrorMessage = "Password and confirmation password do not match")]
         [Display(Name = "Confirm Password")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Display(Name = "Remember this device")]
+        public bool RememberMe { get; set; } = false;
+
+        public string? CaptchaToken { get; set; }
     }
 }

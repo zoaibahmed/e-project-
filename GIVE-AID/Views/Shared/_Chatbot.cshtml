@@ -1,0 +1,279 @@
+<!-- Give-AID AI Assistant & Live Support Chatbot -->
+<div id="giveaid-chatbot-container" class="giveaid-chatbot-wrapper" style="position: fixed !important; bottom: 26px !important; right: 26px !important; z-index: 999999 !important; display: block !important;">
+    <!-- Floating Trigger Bubble -->
+    <button id="chatbot-toggle-btn" class="chatbot-trigger-btn" aria-label="Open GiveAid AI Support Chat" type="button">
+        <span class="chatbot-pulse-ring"></span>
+        <div class="chatbot-icon-inner">
+            <i class="bi bi-chat-heart-fill chatbot-icon-open"></i>
+            <i class="bi bi-x-lg chatbot-icon-close" style="display: none;"></i>
+        </div>
+        <span class="chatbot-badge-ping"></span>
+        <span class="chatbot-tooltip-pill">Ask GiveAid AI</span>
+    </button>
+
+    <!-- Floating Chat Window Card -->
+    <div id="chatbot-window" class="chatbot-window-card" style="display: none;">
+        <!-- Header -->
+        <div class="chatbot-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="chatbot-avatar-box">
+                    <i class="bi bi-robot"></i>
+                    <span class="chatbot-online-indicator"></span>
+                </div>
+                <div>
+                    <h6 class="chatbot-title mb-0 font-heading">Give-AID AI Assistant</h6>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="chatbot-status-dot"></span>
+                        <small class="chatbot-status-text">Active &bull; 24/7 AI Humanitarian Support</small>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="chatbot-clear-btn" class="chatbot-header-btn" title="Clear Conversation" aria-label="Clear chat">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+                <button type="button" id="chatbot-close-btn" class="chatbot-header-btn" title="Minimize Chat" aria-label="Close chat">
+                    <i class="bi bi-dash-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Conversation Messages Body -->
+        <div id="chatbot-messages-body" class="chatbot-messages-body">
+            <!-- Bot Initial Welcome Message -->
+            <div class="chat-msg chat-msg-bot">
+                <div class="chat-avatar-sm">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="chat-bubble-bot">
+                    <p class="mb-1 fw-semibold">👋 Welcome to Give-AID!</p>
+                    <p class="mb-2 small">I am your intelligent AI humanitarian guide. Ask me any question about our welfare causes, donations, tax receipts, or volunteer programmes!</p>
+                    
+                    <!-- Smart Suggestion Quick Chips -->
+                    <div class="chatbot-quick-chips mt-2">
+                        <button type="button" class="quick-chip-btn" data-query="How does 100% direct aid work?">
+                            ✨ 100% Direct Disbursal
+                        </button>
+                        <button type="button" class="quick-chip-btn" data-query="How do I donate to a cause?">
+                            ❤️ How to Donate
+                        </button>
+                        <button type="button" class="quick-chip-btn" data-query="How can I register for a volunteer programme?">
+                            📅 Volunteer Drives
+                        </button>
+                        <button type="button" class="quick-chip-btn" data-query="Are donations tax-deductible?">
+                            🧾 Tax Receipts &amp; 501(c)(3)
+                        </button>
+                        <button type="button" class="quick-chip-btn" data-query="I want to open a support ticket">
+                            🎫 Open Support Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="chatbot-typing-indicator" class="chat-typing-indicator" style="display: none;">
+            <div class="chat-avatar-sm">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div class="typing-bubble">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="chatbot-footer">
+            <form id="chatbot-form" class="d-flex align-items-center gap-2 m-0" onsubmit="return false;">
+                <input type="text" id="chatbot-input-field" class="chatbot-input form-control" placeholder="Ask anything about Give-AID..." autocomplete="off" maxlength="300" />
+                <button type="button" id="chatbot-send-btn" class="chatbot-send-btn" aria-label="Send message">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+            <div class="chatbot-footnote text-center text-muted">
+                <span>Direct AI Intelligence &bull; 256-Bit Encrypted &bull; 24/7 Support</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function setupGiveAidChatbot() {
+            var toggleBtn = document.getElementById('chatbot-toggle-btn');
+            var chatWindow = document.getElementById('chatbot-window');
+            var closeBtn = document.getElementById('chatbot-close-btn');
+            var clearBtn = document.getElementById('chatbot-clear-btn');
+            var sendBtn = document.getElementById('chatbot-send-btn');
+            var inputField = document.getElementById('chatbot-input-field');
+            var messagesBody = document.getElementById('chatbot-messages-body');
+            var typingIndicator = document.getElementById('chatbot-typing-indicator');
+            var iconOpen = document.querySelector('.chatbot-icon-open');
+            var iconClose = document.querySelector('.chatbot-icon-close');
+
+            if (!toggleBtn || !chatWindow) return;
+
+            var isOpen = false;
+
+            function setChatState(open) {
+                isOpen = open;
+                if (isOpen) {
+                    chatWindow.style.display = 'flex';
+                    if (iconOpen) iconOpen.style.display = 'none';
+                    if (iconClose) iconClose.style.display = 'block';
+                    if (inputField) setTimeout(function () { inputField.focus(); }, 250);
+                } else {
+                    chatWindow.style.display = 'none';
+                    if (iconOpen) iconOpen.style.display = 'block';
+                    if (iconClose) iconClose.style.display = 'none';
+                }
+            }
+
+            toggleBtn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                setChatState(!isOpen);
+            };
+
+            if (closeBtn) {
+                closeBtn.onclick = function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setChatState(false);
+                };
+            }
+
+            function scrollToBottom() {
+                if (messagesBody) {
+                    messagesBody.scrollTop = messagesBody.scrollHeight;
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function appendUserMessage(text) {
+                var div = document.createElement('div');
+                div.className = 'chat-msg chat-msg-user';
+                div.innerHTML = '<div class="chat-avatar-sm" style="background-color: var(--brand-accent);"><i class="bi bi-person-fill"></i></div>' +
+                    '<div class="chat-bubble-user"><p class="mb-0">' + escapeHtml(text) + '</p></div>';
+                messagesBody.appendChild(div);
+                scrollToBottom();
+            }
+
+            function appendBotMessage(html, quickActions) {
+                var div = document.createElement('div');
+                div.className = 'chat-msg chat-msg-bot';
+                
+                var actionsHtml = '';
+                if (quickActions && quickActions.length > 0) {
+                    actionsHtml = '<div class="d-flex flex-wrap gap-2 mt-2 pt-1 border-top border-subtle">';
+                    for (var i = 0; i < quickActions.length; i++) {
+                        var a = quickActions[i];
+                        actionsHtml += '<a href="' + a.url + '" class="chat-action-link"><i class="bi ' + (a.icon || 'bi-arrow-right-circle') + ' me-1"></i>' + escapeHtml(a.title) + '</a>';
+                    }
+                    actionsHtml += '</div>';
+                }
+
+                div.innerHTML = '<div class="chat-avatar-sm"><i class="bi bi-robot"></i></div>' +
+                    '<div class="chat-bubble-bot">' + html + actionsHtml + '</div>';
+                messagesBody.appendChild(div);
+                scrollToBottom();
+            }
+
+            function handleQuerySend(queryText) {
+                if (!queryText) return;
+                appendUserMessage(queryText);
+                if (inputField) inputField.value = '';
+
+                if (typingIndicator) {
+                    typingIndicator.style.display = 'flex';
+                    scrollToBottom();
+                }
+
+                // Call Backend Chatbot API with full AI capability & real-time grounding
+                fetch('/api/chatbot/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: queryText })
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Network error');
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (typingIndicator) typingIndicator.style.display = 'none';
+                    appendBotMessage(data.reply || 'Thank you for reaching out!', data.quickActions);
+                })
+                .catch(function () {
+                    // Instant Local Semantic Fallback
+                    if (typingIndicator) typingIndicator.style.display = 'none';
+                    var fallbackReply = "<p class='mb-1 fw-semibold'>I am here to assist you with Give-AID!</p>" +
+                        "<p class='small text-muted mb-2'>Explore our active causes, volunteer drives, or speak with our support staff directly:</p>";
+                    var fallbackActions = [
+                        { title: "Donate Now", url: "/Donate", icon: "bi-heart-fill" },
+                        { title: "Browse Drives", url: "/Programmes", icon: "bi-calendar3-event" },
+                        { title: "Open Support Ticket", url: "/User/MyQueries", icon: "bi-ticket-detailed-fill" }
+                    ];
+                    appendBotMessage(fallbackReply, fallbackActions);
+                });
+            }
+
+            if (sendBtn) {
+                sendBtn.onclick = function (e) {
+                    e.preventDefault();
+                    if (inputField) handleQuerySend(inputField.value.trim());
+                };
+            }
+
+            if (inputField) {
+                inputField.onkeydown = function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleQuerySend(inputField.value.trim());
+                    }
+                };
+            }
+
+            document.addEventListener('click', function (e) {
+                var chip = e.target.closest ? e.target.closest('.quick-chip-btn') : null;
+                if (chip) {
+                    var query = chip.getAttribute('data-query');
+                    if (query) {
+                        handleQuerySend(query);
+                    }
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.onclick = function () {
+                    if (messagesBody) {
+                        messagesBody.innerHTML = '<div class="chat-msg chat-msg-bot">' +
+                            '<div class="chat-avatar-sm"><i class="bi bi-robot"></i></div>' +
+                            '<div class="chat-bubble-bot">' +
+                            '<p class="mb-1 fw-semibold">👋 Welcome to Give-AID!</p>' +
+                            '<p class="mb-2 small">Conversation cleared. Ask me any question about our welfare initiatives, tax receipts, or volunteer programmes!</p>' +
+                            '<div class="chatbot-quick-chips mt-2">' +
+                            '<button type="button" class="quick-chip-btn" data-query="How does 100% direct aid work?">✨ 100% Direct Disbursal</button>' +
+                            '<button type="button" class="quick-chip-btn" data-query="How do I donate to a cause?">❤️ How to Donate</button>' +
+                            '<button type="button" class="quick-chip-btn" data-query="How can I register for a volunteer programme?">📅 Volunteer Drives</button>' +
+                            '<button type="button" class="quick-chip-btn" data-query="I want to open a support ticket">🎫 Open Support Ticket</button>' +
+                            '</div></div></div>';
+                    }
+                };
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupGiveAidChatbot);
+        } else {
+            setupGiveAidChatbot();
+        }
+    })();
+</script>

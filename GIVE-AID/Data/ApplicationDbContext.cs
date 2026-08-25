@@ -27,6 +27,7 @@ namespace GiveAid.Data
         public DbSet<Query> Queries { get; set; } = null!;
         public DbSet<QueryReply> QueryReplies { get; set; } = null!;
         public DbSet<Invite> Invites { get; set; } = null!;
+        public DbSet<ChatMessage> ChatMessages { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -78,6 +79,18 @@ namespace GiveAid.Data
                 .HasOne(qr => qr.AdminUser)
                 .WithMany()
                 .HasForeignKey(qr => qr.AdminUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ChatMessage>()
+                .HasOne(c => c.Sender)
+                .WithMany()
+                .HasForeignKey(c => c.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ChatMessage>()
+                .HasOne(c => c.Receiver)
+                .WithMany()
+                .HasForeignKey(c => c.ReceiverId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

@@ -186,4 +186,91 @@
             </div>
         </div>
     </div>
+
+    <!-- 3. Member Support Desk & Help Center -->
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="impact-stat-icon" style="width: 46px; height: 46px; background-color: var(--brand-accent-subtle); color: var(--brand-accent);">
+                            <i class="bi bi-headset fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-main mb-0 font-heading">Humanitarian Support &amp; Query Desk</h5>
+                            <small class="text-muted">Have questions about donations, tax receipts, or event registration? Contact our administrative team.</small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <a class="btn btn-outline-success btn-pill btn-sm d-inline-flex align-items-center gap-1" asp-controller="Chat" asp-action="Index">
+                            <i class="bi bi-chat-dots-fill text-success"></i> Live Chat with Admin
+                        </a>
+                        <a class="btn btn-primary-giveaid btn-pill btn-sm" asp-controller="User" asp-action="MyQueries">
+                            <i class="bi bi-plus-circle-fill me-1"></i> Open Support Ticket
+                        </a>
+                    </div>
+                </div>
+
+                @if (!recentQueries.Any())
+                {
+                    <div class="p-4 bg-surface-elevated rounded-3 border border-subtle text-center text-muted">
+                        <i class="bi bi-chat-heart-fill text-primary fs-3 d-block mb-2"></i>
+                        <h6 class="fw-bold text-main">No Support Tickets Raised</h6>
+                        <p class="small text-muted mb-3">Our dedicated team is ready 24/7. Raise an inquiry or use the AI Chatbot anytime.</p>
+                        <a class="btn btn-outline-giveaid btn-pill btn-sm" asp-controller="User" asp-action="MyQueries">
+                            <i class="bi bi-send me-1"></i> Contact Support Team
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-luxury align-middle small mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ticket ID</th>
+                                    <th>Subject</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Replies</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var q in recentQueries)
+                                {
+                                    string badgeClass = q.Status switch
+                                    {
+                                        "Replied" => "badge-success-solid",
+                                        "In Progress" => "badge-primary-solid",
+                                        "Closed" => "badge-danger-solid",
+                                        _ => "badge-accent-solid"
+                                    };
+
+                                    <tr>
+                                        <td><code class="fw-bold text-main">#QRY-@q.Id.ToString("D4")</code></td>
+                                        <td class="fw-bold text-main">@q.Subject</td>
+                                        <td><span class="badge badge-primary-solid">@q.Category</span></td>
+                                        <td><span class="badge @badgeClass">@q.Status</span></td>
+                                        <td class="text-muted">@q.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <span class="badge bg-surface-elevated text-main border border-subtle">
+                                                <i class="bi bi-chat-text-fill me-1 text-primary"></i>@q.Replies.Count
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a class="btn btn-sm btn-outline-giveaid btn-pill py-0 px-2" asp-controller="User" asp-action="QueryDetails" asp-route-id="@q.Id">
+                                                View Thread &rarr;
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 </div>

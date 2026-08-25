@@ -26,7 +26,7 @@
         @foreach (var ngo in Model)
         {
             <div class="col-lg-4 col-md-6">
-                <div class="giveaid-card-luxury p-4 h-100 d-flex flex-column">
+                <div class="giveaid-card-luxury card-tiltable p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <img src="@(string.IsNullOrEmpty(ngo.LogoPath) ? "/images/placeholder.svg" : ngo.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@ngo.Name" class="rounded-circle border border-2 border-subtle shadow-sm" style="width: 65px; height: 65px; object-fit: cover;">
                         <div>
@@ -38,7 +38,7 @@
                     <p class="card-desc-luxury mb-4 leading-relaxed">@ngo.Description</p>
                     <div class="border-top border-subtle pt-3 d-flex justify-content-between align-items-center mt-auto">
                         <span class="badge badge-primary-solid"><i class="bi bi-calendar3-event me-1"></i>@(ngo.Programmes?.Count ?? 0) Active Drives</span>
-                        <a class="btn btn-outline-giveaid btn-pill btn-sm" asp-controller="Home" asp-action="NGODetails" asp-route-id="@ngo.Id">
+                        <a class="btn btn-outline-giveaid btn-pill btn-sm fw-bold" asp-controller="Home" asp-action="NGODetails" asp-route-id="@ngo.Id">
                             View Profile &rarr;
                         </a>
                     </div>

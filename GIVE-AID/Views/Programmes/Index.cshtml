@@ -85,11 +85,16 @@
             @foreach (var prog in Model)
             {
                 int registeredCount = prog.Registrations != null ? prog.Registrations.Count(r => r.Status != "Cancelled") : 0;
+                int spotsLeft = Math.Max(0, prog.MaxParticipants - registeredCount);
                 <div class="col-lg-4 col-md-6">
-                    <div class="giveaid-card-luxury">
+                    <div class="giveaid-card-luxury card-tiltable">
                         <div class="card-media-wrapper">
                             <img src="@(string.IsNullOrEmpty(prog.ImagePath) ? "/images/placeholder.svg" : prog.ImagePath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@prog.Title">
                             <span class="card-badge-floating">@prog.Category</span>
+                            <div class="card-calendar-badge">
+                                <span class="cal-month">@prog.StartDate.ToString("MMM").ToUpper()</span>
+                                <span class="cal-day">@prog.StartDate.ToString("dd")</span>
+                            </div>
                         </div>
                         <div class="card-body-luxury">
                             <div class="card-meta-host">
@@ -100,18 +105,23 @@
                             <p class="card-desc-luxury">@prog.Description</p>
                             
                             <div class="p-3 bg-surface-elevated rounded-3 mb-3 small text-muted border border-subtle">
-                                <div class="d-flex justify-content-between mb-1">
+                                <div class="d-flex justify-content-between mb-2">
                                     <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>@prog.Location.Split(',')[0]</span>
-                                    <span><i class="bi bi-calendar-range-fill text-primary me-1"></i>@prog.StartDate.ToString("MMM dd") - @prog.EndDate.ToString("MMM dd")</span>
+                                    <span class="badge @(spotsLeft <= 5 ? "bg-danger" : "bg-primary-subtle text-primary") fw-semibold">
+                                        @(spotsLeft == 0 ? "Fully Booked" : $"{spotsLeft} Spots Left")
+                                    </span>
                                 </div>
-                                <div class="d-flex justify-content-between">
-                                    <span><i class="bi bi-people-fill text-info me-1"></i>Volunteers</span>
-                                    <strong class="text-main">@registeredCount / @prog.MaxParticipants Enrolled</strong>
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: @((registeredCount * 100) / Math.Max(1, prog.MaxParticipants))%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1 text-muted small">
+                                    <span>@registeredCount / @prog.MaxParticipants Enrolled</span>
+                                    <span>@prog.StartDate.ToString("MMM dd") - @prog.EndDate.ToString("MMM dd")</span>
                                 </div>
                             </div>
                             
-                            <a class="btn btn-primary-giveaid btn-pill w-100" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
-                                View Details &amp; Register Interest
+                            <a class="btn btn-primary-giveaid btn-pill w-100 fw-bold" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
+                                View Details &amp; Register Interest &rarr;
                             </a>
                         </div>
                     </div>

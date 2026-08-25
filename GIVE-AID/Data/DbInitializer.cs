@@ -14,6 +14,48 @@ namespace GiveAid.Data
         {
             await context.Database.EnsureCreatedAsync();
 
+            // Ensure ChatMessages table exists in SQLite or SQL Server
+            try
+            {
+                if (context.Database.IsSqlite())
+                {
+                    await context.Database.ExecuteSqlRawAsync(@"
+                        CREATE TABLE IF NOT EXISTS ""ChatMessages"" (
+                            ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_ChatMessages"" PRIMARY KEY AUTOINCREMENT,
+                            ""SenderId"" TEXT NOT NULL,
+                            ""ReceiverId"" TEXT NOT NULL,
+                            ""Message"" TEXT NOT NULL,
+                            ""IsRead"" INTEGER NOT NULL DEFAULT 0,
+                            ""SentAt"" TEXT NOT NULL,
+                            CONSTRAINT ""FK_ChatMessages_AspNetUsers_SenderId"" FOREIGN KEY (""SenderId"") REFERENCES ""AspNetUsers"" (""Id"") ON DELETE RESTRICT,
+                            CONSTRAINT ""FK_ChatMessages_AspNetUsers_ReceiverId"" FOREIGN KEY (""ReceiverId"") REFERENCES ""AspNetUsers"" (""Id"") ON DELETE RESTRICT
+                        );
+                    ");
+                }
+                else if (context.Database.IsSqlServer())
+                {
+                    await context.Database.ExecuteSqlRawAsync(@"
+                        IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'ChatMessages')
+                        BEGIN
+                            CREATE TABLE [ChatMessages] (
+                                [Id] INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_ChatMessages] PRIMARY KEY,
+                                [SenderId] NVARCHAR(450) NOT NULL,
+                                [ReceiverId] NVARCHAR(450) NOT NULL,
+                                [Message] NVARCHAR(2000) NOT NULL,
+                                [IsRead] BIT NOT NULL DEFAULT 0,
+                                [SentAt] DATETIME2 NOT NULL,
+                                CONSTRAINT [FK_ChatMessages_AspNetUsers_SenderId] FOREIGN KEY ([SenderId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION,
+                                CONSTRAINT [FK_ChatMessages_AspNetUsers_ReceiverId] FOREIGN KEY ([ReceiverId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE NO ACTION
+                            );
+                        END
+                    ");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Chat table initialization notice: {ex.Message}");
+            }
+
             // 1. Roles Setup
             string[] roles = new[] { "Admin", "User" };
             foreach (var role in roles)
@@ -24,7 +66,7 @@ namespace GiveAid.Data
                 }
             }
 
-            // 2. Admin User Setup
+            // 2. Admin User Setup (admin@giveaid.org)
             string adminEmail = "admin@giveaid.org";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
@@ -43,14 +85,50 @@ namespace GiveAid.Data
                     Address = "100 Humanitarian Way",
                     CreatedAt = DateTime.UtcNow.AddDays(-365)
                 };
-                var result = await userManager.CreateAsync(adminUser, "Admin@123456");
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(adminUser, "Admin");
-                }
+                await userManager.CreateAsync(adminUser, "Admin@123");
+            }
+            else
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(adminUser);
+                await userManager.ResetPasswordAsync(adminUser, token, "Admin@123");
+            }
+            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+            {
+                await userManager.AddToRoleAsync(adminUser, "Admin");
             }
 
-            // 3. Normal User Setup
+            // Also seed user's own email as Admin (zohaibshakil.memon@gmail.com)
+            string ownerEmail = "zohaibshakil.memon@gmail.com";
+            var ownerUser = await userManager.FindByEmailAsync(ownerEmail);
+            if (ownerUser == null)
+            {
+                ownerUser = new ApplicationUser
+                {
+                    UserName = ownerEmail,
+                    Email = ownerEmail,
+                    EmailConfirmed = true,
+                    FirstName = "Zohaib",
+                    LastName = "Memon",
+                    Occupation = "Platform Executive",
+                    Organization = "Give-AID HQ",
+                    Qualification = "Administrator",
+                    City = "New York",
+                    Address = "100 Humanitarian Way",
+                    CreatedAt = DateTime.UtcNow
+                };
+                await userManager.CreateAsync(ownerUser, "Admin@123");
+            }
+            else
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(ownerUser);
+                await userManager.ResetPasswordAsync(ownerUser, token, "Admin@123");
+            }
+            if (!await userManager.IsInRoleAsync(ownerUser, "Admin"))
+            {
+                await userManager.AddToRoleAsync(ownerUser, "Admin");
+            }
+
+            // 3. Normal User Accounts (user@giveaid.org & donor@example.com)
             string userEmail = "user@giveaid.org";
             var demoUser = await userManager.FindByEmailAsync(userEmail);
             if (demoUser == null)
@@ -71,11 +149,46 @@ namespace GiveAid.Data
                     DateOfBirth = new DateTime(1994, 5, 15),
                     CreatedAt = DateTime.UtcNow.AddDays(-120)
                 };
-                var result = await userManager.CreateAsync(demoUser, "User@123456");
-                if (result.Succeeded)
+                await userManager.CreateAsync(demoUser, "User@123");
+            }
+            else
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(demoUser);
+                await userManager.ResetPasswordAsync(demoUser, token, "User@123");
+            }
+            if (!await userManager.IsInRoleAsync(demoUser, "User"))
+            {
+                await userManager.AddToRoleAsync(demoUser, "User");
+            }
+
+            string donorEmail = "donor@example.com";
+            var donorUser = await userManager.FindByEmailAsync(donorEmail);
+            if (donorUser == null)
+            {
+                donorUser = new ApplicationUser
                 {
-                    await userManager.AddToRoleAsync(demoUser, "User");
-                }
+                    UserName = donorEmail,
+                    Email = donorEmail,
+                    EmailConfirmed = true,
+                    FirstName = "Alex",
+                    LastName = "Donor",
+                    Occupation = "Philanthropist",
+                    Organization = "Global Care",
+                    Qualification = "Master of Arts",
+                    City = "Chicago",
+                    Address = "789 Charity Ave",
+                    CreatedAt = DateTime.UtcNow
+                };
+                await userManager.CreateAsync(donorUser, "User@123");
+            }
+            else
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(donorUser);
+                await userManager.ResetPasswordAsync(donorUser, token, "User@123");
+            }
+            if (!await userManager.IsInRoleAsync(donorUser, "User"))
+            {
+                await userManager.AddToRoleAsync(donorUser, "User");
             }
 
             // 4. Seed NGOs if empty
@@ -722,18 +835,76 @@ namespace GiveAid.Data
                 await context.SaveChangesAsync();
             }
 
-            // 16. Fix any legacy/broken image URLs in existing database
-            var brokenNgos = await context.NGOs.Where(n => n.LogoPath.Contains("photo-1581579438747")).ToListAsync();
-            foreach (var ngo in brokenNgos) ngo.LogoPath = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=300&q=80";
+            // 16. Refresh & Sync All Database Photos with Curated High-Res Unsplash Photos
+            var allCauses = await context.Causes.ToListAsync();
+            foreach (var c in allCauses)
+            {
+                if (c.Name.Contains("Flood") || c.Category == "Emergency Relief")
+                    c.ImagePath = "https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800&q=85";
+                else if (c.Name.Contains("School") || c.Name.Contains("Meals") || c.Category == "Children")
+                    c.ImagePath = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=85";
+                else if (c.Name.Contains("Scholarship") || c.Name.Contains("Higher Education") || c.Category == "Education")
+                    c.ImagePath = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=85";
+                else if (c.Name.Contains("Disabled") || c.Name.Contains("Mobility") || c.Category == "Disabled Persons")
+                    c.ImagePath = "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=800&q=85";
+                else if (c.Name.Contains("Women") || c.Category == "Women")
+                    c.ImagePath = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=85";
+                else if (c.Name.Contains("Youth") || c.Name.Contains("Skill") || c.Category == "Youth")
+                    c.ImagePath = "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&q=85";
+                else if (c.Name.Contains("Elderly") || c.Name.Contains("Senior") || c.Category == "Elderly")
+                    c.ImagePath = "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=85";
+                else if (c.Name.Contains("Health") || c.Name.Contains("Clinic") || c.Category == "Healthcare")
+                    c.ImagePath = "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&q=85";
+            }
 
-            var brokenCauses = await context.Causes.Where(c => c.ImagePath.Contains("photo-1581579438747")).ToListAsync();
-            foreach (var c in brokenCauses) c.ImagePath = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80";
+            var allProgs = await context.Programmes.ToListAsync();
+            foreach (var p in allProgs)
+            {
+                if (p.Title.Contains("Vaccination") || p.Title.Contains("Child") || p.Category == "Children")
+                    p.ImagePath = "https://images.unsplash.com/photo-1631815589968-fdb09a223b1e?w=800&q=85";
+                else if (p.Title.Contains("Coding") || p.Title.Contains("Women") || p.Category == "Women")
+                    p.ImagePath = "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=85";
+                else if (p.Title.Contains("Sports") || p.Title.Contains("Disability") || p.Category == "Disabled")
+                    p.ImagePath = "https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=800&q=85";
+                else if (p.Title.Contains("Senior") || p.Title.Contains("Health Fair") || p.Category == "Elderly")
+                    p.ImagePath = "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=85";
+                else if (p.Title.Contains("Eco") || p.Title.Contains("Leadership") || p.Category == "Youth")
+                    p.ImagePath = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&q=85";
+                else if (p.Title.Contains("First-Responder") || p.Title.Contains("Emergency") || p.Category == "Emergency Relief")
+                    p.ImagePath = "https://images.unsplash.com/photo-1547683905-f686c993aae5?w=800&q=85";
+            }
 
-            var brokenProgs = await context.Programmes.Where(p => p.ImagePath.Contains("photo-1581579438747")).ToListAsync();
-            foreach (var p in brokenProgs) p.ImagePath = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80";
+            var allNgos = await context.NGOs.ToListAsync();
+            foreach (var n in allNgos)
+            {
+                if (n.Name.Contains("Hope Foundation"))
+                    n.LogoPath = "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=400&q=80";
+                else if (n.Name.Contains("Global Relief"))
+                    n.LogoPath = "https://images.unsplash.com/photo-1532629345422-7515f3d16bb0?w=400&q=80";
+                else if (n.Name.Contains("Child Bright"))
+                    n.LogoPath = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=400&q=80";
+                else if (n.Name.Contains("Senior Haven"))
+                    n.LogoPath = "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80";
+                else if (n.Name.Contains("EmpowerWomen"))
+                    n.LogoPath = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80";
+            }
 
-            var brokenGallery = await context.GalleryImages.Where(g => g.ImagePath.Contains("photo-1541888946425") || g.ImagePath.Contains("photo-1532629345422")).ToListAsync();
-            foreach (var g in brokenGallery) g.ImagePath = "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=600&q=80";
+            var allGallery = await context.GalleryImages.ToListAsync();
+            foreach (var g in allGallery)
+            {
+                if (g.Title.Contains("Clean Water"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=800&q=85";
+                else if (g.Title.Contains("Child Literacy"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=85";
+                else if (g.Title.Contains("Emergency Relief"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800&q=85";
+                else if (g.Title.Contains("Women Micro-Business"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=85";
+                else if (g.Title.Contains("Dental"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&q=85";
+                else if (g.Title.Contains("Tech Incubator"))
+                    g.ImagePath = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&q=85";
+            }
 
             await context.SaveChangesAsync();
         }

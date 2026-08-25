@@ -1,6 +1,6 @@
 @model GiveAid.ViewModels.LoginViewModel
 @{
-    ViewData["Title"] = "User Login - Give-AID";
+    ViewData["Title"] = "Secure Login - Give-AID";
 }
 
 <div class="container py-5">
@@ -13,11 +13,11 @@
                     <a class="d-inline-block mb-3 text-decoration-none" asp-controller="Home" asp-action="Index">
                         <img src="~/images/giveaid-logo.png" alt="Give-AID" height="48" style="object-fit: contain;" />
                     </a>
-                    <h3 class="fw-bold text-main mt-2 font-heading">Welcome Back</h3>
-                    <p class="text-muted small">Sign in to access your donor dashboard and track your contributions.</p>
+                    <h3 class="fw-bold text-main mt-2 font-heading">Secure Account Sign In</h3>
+                    <p class="text-muted small">Sign in to your account with 2-Step Gmail verification &amp; device management.</p>
                 </div>
 
-                <form asp-action="Login" method="post">
+                <form asp-action="Login" method="post" id="loginForm">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
 
@@ -41,15 +41,17 @@
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
+                    <!-- Remember This Device Checkbox -->
                     <div class="form-check mb-4">
                         <input class="form-check-input" type="checkbox" asp-for="RememberMe" id="rememberMeCheck">
                         <label class="form-check-label text-muted small" for="rememberMeCheck">
-                            Remember my session on this device
+                            <strong>Remember this device</strong> (Keep me logged in). <br>
+                            <span class="text-secondary" style="font-size: 11.5px;">If unchecked, you will be logged out automatically when you close your browser.</span>
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary-giveaid btn-pill btn-lg w-100 py-3 mb-3 shadow">
-                        <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Account
+                    <button type="submit" class="btn btn-primary-giveaid btn-pill btn-lg w-100 py-3 mb-3 shadow d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-shield-lock-fill"></i> Continue &rarr;
                     </button>
 
                     <div class="text-center small text-muted">
@@ -58,9 +60,9 @@
                 </form>
 
                 <div class="p-3 bg-surface-elevated rounded-3 mt-4 text-center border border-subtle">
-                    <small class="text-muted d-block fw-bold mb-1">Demo Quick Credentials:</small>
-                    <small class="text-muted d-block">Admin: <code>admin@giveaid.org</code> / <code>Admin@123456</code></small>
-                    <small class="text-muted d-block">User: <code>user@giveaid.org</code> / <code>User@123456</code></small>
+                    <small class="text-muted d-block fw-bold mb-1">Quick Login Credentials:</small>
+                    <small class="text-muted d-block">Admin: <code>admin@giveaid.org</code> or <code>zohaibshakil.memon@gmail.com</code> / <code>Admin@123</code></small>
+                    <small class="text-muted d-block">User: <code>user@giveaid.org</code> or <code>donor@example.com</code> / <code>User@123</code></small>
                 </div>
             </div>
         </div>

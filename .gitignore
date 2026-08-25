@@ -5,6 +5,7 @@ x64/
 x86/
 [Bb]in/
 [Oo]bj/
+publish/
 
 # Visual Studio / VS Code
 .vs/
@@ -14,8 +15,9 @@ x86/
 *.userosscache
 *.sln.docstates
 
-# Archives
+# Archives & Temporary Media
 *.zip
+*.mp4
 
 # Logs
 *.log

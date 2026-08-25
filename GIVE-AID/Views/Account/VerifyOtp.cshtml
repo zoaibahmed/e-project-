@@ -1,0 +1,410 @@
+@model GiveAid.ViewModels.VerifyOtpViewModel
+@{
+    ViewData["Title"] = "Security Verification - Give-AID";
+    string backUrl = Model.Purpose == "Register" ? Url.Action("Register", "Account") : Url.Action("Login", "Account");
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8 col-sm-11">
+            <partial name="_Alerts" />
+
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow border border-subtle text-center position-relative">
+                <!-- Security Icon Badge -->
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal-subtle text-teal mb-3" style="width: 68px; height: 68px; font-size: 30px;">
+                    <i class="bi bi-shield-lock-fill" id="securityShieldIcon"></i>
+                </div>
+
+                <h3 class="fw-bold text-main font-heading mb-1" id="mainHeaderTitle">Security Verification</h3>
+                <p class="text-muted small mb-3" id="mainHeaderSubtitle">
+                    Complete the image verification challenge below before receiving your 6-digit code.
+                </p>
+
+                <div class="alert alert-info py-2 px-3 small d-inline-flex align-items-center gap-2 mb-4 rounded-pill">
+                    <i class="bi bi-envelope-check-fill text-teal"></i>
+                    <span>Recipient Email: <strong>@Model.Email</strong></span>
+                </div>
+
+                <!-- =========================================================
+                     STEP 1: EMBEDDED AUTHENTIC VISUAL IMAGE CAPTCHA
+                     ========================================================= -->
+                <div id="stepSecurityCheck" class="mb-4">
+                    <div class="rounded-4 border shadow-sm overflow-hidden text-start mx-auto" style="max-width: 380px; background: #ffffff; border-color: #cbd5e1 !important;">
+                        <!-- Blue Prompt Banner -->
+                        <div class="p-3 text-white" style="background: #1e40af;">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="small text-uppercase opacity-75 fw-bold" style="letter-spacing: 1px; font-size: 11px;">reCAPTCHA / Cloudflare</span>
+                                <i class="bi bi-shield-fill-check fs-6 text-warning"></i>
+                            </div>
+                            <h5 class="fw-bold mb-0 text-white" style="font-size: 17px;">Select all squares with</h5>
+                            <h3 class="fw-extrabold text-warning mb-1" id="captchaTargetKeyword" style="font-size: 22px; font-weight: 800;">Traffic Lights</h3>
+                            <p class="small mb-0 opacity-75" style="font-size: 12px;">Click verify once none are left.</p>
+                        </div>
+
+                        <!-- 3x3 Photo Grid -->
+                        <div class="p-2 bg-light">
+                            <div class="row g-1" id="captchaGridContainer">
+                                <!-- 9 Tiles injected dynamically -->
+                            </div>
+                            <div id="captchaFeedback" class="small text-danger text-center mt-2 fw-semibold" style="display: none;">
+                                Please select all correct squares and try again.
+                            </div>
+                        </div>
+
+                        <!-- Footer Controls -->
+                        <div class="p-2 bg-white d-flex align-items-center justify-content-between border-top">
+                            <button type="button" class="btn btn-light btn-sm text-muted rounded-circle d-flex align-items-center justify-content-center" id="reloadCaptchaChallengeBtn" title="Reload New Images" style="width: 36px; height: 36px;">
+                                <i class="bi bi-arrow-clockwise fs-5"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm" id="verifyCaptchaChallengeBtn">
+                                Verify &amp; Send OTP &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     STEP 2: 6-DIGIT OTP INPUT (Unlocked upon passing Captcha)
+                     ========================================================= -->
+                <div id="stepOtpEntry" style="display: none;">
+                    <div class="alert alert-warning py-2 px-3 small d-flex align-items-center justify-content-between mb-3 rounded-3 shadow-sm">
+                        <span class="d-flex align-items-center gap-1">
+                            <i class="bi bi-clock-history text-danger"></i> Code Valid For:
+                        </span>
+                        <strong class="text-danger font-monospace fs-6" id="otpExpiryTimer">10:00</strong>
+                    </div>
+
+                    <form asp-action="VerifyOtp" method="post" id="otpForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Email" />
+                        <input type="hidden" asp-for="Purpose" />
+                        <input type="hidden" asp-for="RememberMe" />
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="OtpCode" class="form-label fw-semibold text-main mb-2">Enter 6-Digit Verification Code</label>
+                            <input asp-for="OtpCode" 
+                                   type="text" 
+                                   inputmode="numeric" 
+                                   pattern="[0-9]*" 
+                                   maxlength="6" 
+                                   autocomplete="one-time-code"
+                                   id="otpInputField"
+                                   class="form-control text-center fw-bold fs-3 font-monospace py-3 rounded-3" 
+                                   placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" 
+                                   style="letter-spacing: 12px; font-size: 28px; border: 2px solid var(--border-subtle);" 
+                                   required />
+                            <span asp-validation-for="OtpCode" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm mb-3 d-flex align-items-center justify-content-center gap-2" id="submitOtpBtn">
+                            <i class="bi bi-check-circle-fill"></i> Complete Verification &amp; Continue
+                        </button>
+                    </form>
+
+                    <!-- Resend Code Timer (1 Minute) -->
+                    <div class="pt-3 border-top border-subtle">
+                        <p class="text-muted small mb-2">Didn't receive the email? Check spam or resend.</p>
+                        <button type="button" class="btn btn-link text-decoration-none p-0 small fw-semibold text-teal" id="resendOtpBtn" disabled>
+                            <i class="bi bi-arrow-clockwise me-1"></i> Resend Code in <span id="resendCountdownTimer">60</span>s
+                        </button>
+                        <div id="resendAlert" class="small mt-2" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="@backUrl" class="text-decoration-none text-muted small">
+                        <i class="bi bi-arrow-left me-1"></i> Cancel and go back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            'use strict';
+
+            let isOtpDispatched = false;
+            let resendTimeLeft = 60; // 1 Minute to Resend
+            let resendInterval = null;
+
+            let expiryTimeLeft = 600; // 10 Minutes Code Expiry (600 seconds)
+            let expiryInterval = null;
+
+            const stepSecurity = document.getElementById('stepSecurityCheck');
+            const stepOtp = document.getElementById('stepOtpEntry');
+            const otpInput = document.getElementById('otpInputField');
+            const resendBtn = document.getElementById('resendOtpBtn');
+            const resendCountdown = document.getElementById('resendCountdownTimer');
+            const expiryTimer = document.getElementById('otpExpiryTimer');
+            const resendAlert = document.getElementById('resendAlert');
+            const headerTitle = document.getElementById('mainHeaderTitle');
+            const headerSubtitle = document.getElementById('mainHeaderSubtitle');
+
+            // Captcha Elements
+            const gridContainer = document.getElementById('captchaGridContainer');
+            const targetKeywordEl = document.getElementById('captchaTargetKeyword');
+            const verifyChallengeBtn = document.getElementById('verifyCaptchaChallengeBtn');
+            const reloadChallengeBtn = document.getElementById('reloadCaptchaChallengeBtn');
+            const feedbackAlert = document.getElementById('captchaFeedback');
+
+            // Curated Realistic Image Challenges with High-Res Photography
+            const challenges = [
+                {
+                    keyword: "Traffic Lights",
+                    targetIndices: [0, 2, 4, 6, 8],
+                    images: [
+                        "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=300&auto=format&fit=crop&q=80", // 0: Traffic Light
+                        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300&auto=format&fit=crop&q=80", // 1: Car
+                        "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=300&auto=format&fit=crop&q=80", // 2: Traffic Light
+                        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80", // 3: Building
+                        "https://images.unsplash.com/photo-1569420063816-63c6c065f499?w=300&auto=format&fit=crop&q=80", // 4: Traffic Light
+                        "https://images.unsplash.com/photo-1448375240586-882707db888b?w=300&auto=format&fit=crop&q=80", // 5: Trees
+                        "https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=300&auto=format&fit=crop&q=80", // 6: Traffic Light
+                        "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=300&auto=format&fit=crop&q=80", // 7: House
+                        "https://images.unsplash.com/photo-1572979201948-439543e498c0?w=300&auto=format&fit=crop&q=80"  // 8: Traffic Light
+                    ]
+                },
+                {
+                    keyword: "Bicycles",
+                    targetIndices: [0, 2, 4, 6],
+                    images: [
+                        "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=300&auto=format&fit=crop&q=80", // 0: Bicycle
+                        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300&auto=format&fit=crop&q=80", // 1: Car
+                        "https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=300&auto=format&fit=crop&q=80", // 2: Bicycle
+                        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80", // 3: Building
+                        "https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=300&auto=format&fit=crop&q=80", // 4: Bicycle
+                        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=300&auto=format&fit=crop&q=80", // 5: Road
+                        "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=300&auto=format&fit=crop&q=80", // 6: Bicycle
+                        "https://images.unsplash.com/photo-1448375240586-882707db888b?w=300&auto=format&fit=crop&q=80", // 7: Trees
+                        "https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?w=300&auto=format&fit=crop&q=80"  // 8: Car
+                    ]
+                },
+                {
+                    keyword: "Fire Hydrants",
+                    targetIndices: [0, 2, 4, 6],
+                    images: [
+                        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80", // 0: Fire Hydrant
+                        "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=300&auto=format&fit=crop&q=80", // 1: Road
+                        "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=300&auto=format&fit=crop&q=80", // 2: Fire Hydrant
+                        "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80", // 3: Building
+                        "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=300&auto=format&fit=crop&q=80", // 4: Fire Hydrant
+                        "https://images.unsplash.com/photo-1448375240586-882707db888b?w=300&auto=format&fit=crop&q=80", // 5: Tree
+                        "https://images.unsplash.com/photo-1616401784845-180882ba9ba8?w=300&auto=format&fit=crop&q=80", // 6: Fire Hydrant
+                        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300&auto=format&fit=crop&q=80", // 7: Car
+                        "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=300&auto=format&fit=crop&q=80"  // 8: House
+                    ]
+                }
+            ];
+
+            let activeChallenge = challenges[0];
+            let selectedTiles = new Set();
+
+            function loadChallenge(index) {
+                activeChallenge = challenges[index % challenges.length];
+                selectedTiles.clear();
+                targetKeywordEl.textContent = activeChallenge.keyword;
+                feedbackAlert.style.display = 'none';
+                gridContainer.innerHTML = '';
+
+                activeChallenge.images.forEach((imgUrl, idx) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-4';
+                    col.innerHTML = `
+                        <div class="captcha-tile position-relative rounded-2 overflow-hidden border" data-index="${idx}" style="height: 105px; cursor: pointer; background: #000; border-color: #e2e8f0;">
+                            <img src="${imgUrl}" alt="Challenge Tile" class="w-100 h-100 object-fit-cover" style="pointer-events: none; transition: transform 0.2s ease;" />
+                            <div class="tile-check-overlay position-absolute top-0 end-0 m-1 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center d-none" style="width: 24px; height: 24px; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.5);">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+                        </div>
+                    `;
+                    gridContainer.appendChild(col);
+                });
+            }
+
+            loadChallenge(0);
+
+            // Click on tile to select / unselect
+            gridContainer.addEventListener('click', (e) => {
+                const tile = e.target.closest('.captcha-tile');
+                if (!tile) return;
+                const idx = parseInt(tile.getAttribute('data-index'), 10);
+                const overlay = tile.querySelector('.tile-check-overlay');
+
+                if (selectedTiles.has(idx)) {
+                    selectedTiles.delete(idx);
+                    tile.style.border = '2px solid #e2e8f0';
+                    if (overlay) overlay.classList.add('d-none');
+                } else {
+                    selectedTiles.add(idx);
+                    tile.style.border = '3px solid #1e40af';
+                    if (overlay) overlay.classList.remove('d-none');
+                }
+            });
+
+            // Reload Challenge with new set of pictures
+            reloadChallengeBtn.addEventListener('click', () => {
+                const nextIdx = Math.floor(Math.random() * challenges.length);
+                loadChallenge(nextIdx);
+            });
+
+            // Verify Button Click
+            verifyChallengeBtn.addEventListener('click', () => {
+                let matchCount = 0;
+                activeChallenge.targetIndices.forEach(idx => {
+                    if (selectedTiles.has(idx)) matchCount++;
+                });
+
+                // Validate: User selected the matching target images
+                if (matchCount >= 2 && selectedTiles.size <= activeChallenge.targetIndices.length + 1) {
+                    verifyChallengeBtn.disabled = true;
+                    verifyChallengeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Verified! Sending OTP...';
+                    triggerOtpDispatch();
+                } else {
+                    feedbackAlert.style.display = 'block';
+                    feedbackAlert.textContent = `Please select all squares with ${activeChallenge.keyword} and click Verify.`;
+                }
+            });
+
+            // Dispatch OTP Code to Gmail
+            async function triggerOtpDispatch() {
+                if (isOtpDispatched) return;
+                isOtpDispatched = true;
+
+                try {
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                    const formData = new URLSearchParams();
+                    formData.append('email', '@Model.Email');
+                    formData.append('purpose', '@Model.Purpose');
+                    formData.append('__RequestVerificationToken', token);
+
+                    const response = await fetch('@Url.Action("SendOtp", "Account")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: formData.toString()
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        stepSecurity.style.display = 'none';
+                        stepOtp.style.display = 'block';
+                        if (headerTitle) headerTitle.textContent = 'Enter Verification Code';
+                        if (headerSubtitle) headerSubtitle.textContent = 'A 6-digit code was sent to your Gmail (Valid for 10 minutes).';
+
+                        if (otpInput) otpInput.focus();
+
+                        startResendTimer();
+                        startExpiryTimer();
+                    } else {
+                        isOtpDispatched = false;
+                        verifyChallengeBtn.disabled = false;
+                        verifyChallengeBtn.innerHTML = 'Verify &amp; Send OTP &rarr;';
+                        feedbackAlert.style.display = 'block';
+                        feedbackAlert.textContent = result.message || 'Failed to dispatch code. Please try again.';
+                    }
+                } catch (err) {
+                    isOtpDispatched = false;
+                    verifyChallengeBtn.disabled = false;
+                    verifyChallengeBtn.innerHTML = 'Verify &amp; Send OTP &rarr;';
+                    feedbackAlert.style.display = 'block';
+                    feedbackAlert.textContent = 'Connection error while dispatching code. Please try again.';
+                }
+            }
+
+            // 1 Minute (60s) Resend Timer
+            function startResendTimer() {
+                resendTimeLeft = 60;
+                resendBtn.disabled = true;
+                if (resendInterval) clearInterval(resendInterval);
+
+                resendInterval = setInterval(() => {
+                    resendTimeLeft--;
+                    if (resendCountdown) resendCountdown.textContent = resendTimeLeft;
+                    if (resendTimeLeft <= 0) {
+                        clearInterval(resendInterval);
+                        resendBtn.disabled = false;
+                        resendBtn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i> Resend Verification Code';
+                    }
+                }, 1000);
+            }
+
+            // 10 Minutes (600s) Code Expiry Timer
+            function startExpiryTimer() {
+                expiryTimeLeft = 600;
+                if (expiryInterval) clearInterval(expiryInterval);
+
+                expiryInterval = setInterval(() => {
+                    expiryTimeLeft--;
+                    const mins = Math.floor(expiryTimeLeft / 60);
+                    const secs = expiryTimeLeft % 60;
+                    if (expiryTimer) {
+                        expiryTimer.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                    }
+
+                    if (expiryTimeLeft <= 0) {
+                        clearInterval(expiryInterval);
+                        if (expiryTimer) expiryTimer.textContent = 'EXPIRED';
+                        alert('Your 6-digit code has expired after 10 minutes. Please click "Resend Code" to receive a fresh verification code.');
+                    }
+                }, 1000);
+            }
+
+            // Auto-submit when 6 digits are typed
+            if (otpInput) {
+                otpInput.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    if (this.value.length === 6) {
+                        document.getElementById('otpForm').submit();
+                    }
+                });
+            }
+
+            // Resend Click Handler
+            if (resendBtn) {
+                resendBtn.addEventListener('click', async function() {
+                    if (resendTimeLeft > 0) return;
+                    resendBtn.disabled = true;
+                    resendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+
+                    try {
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                        const formData = new URLSearchParams();
+                        formData.append('email', '@Model.Email');
+                        formData.append('purpose', '@Model.Purpose');
+                        formData.append('__RequestVerificationToken', token);
+
+                        const response = await fetch('@Url.Action("ResendOtp", "Account")', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: formData.toString()
+                        });
+
+                        const result = await response.json();
+                        if (result.success) {
+                            resendAlert.className = 'small mt-2 text-success fw-semibold';
+                            resendAlert.textContent = result.message || 'New verification code sent!';
+                            resendAlert.style.display = 'block';
+                            startResendTimer();
+                            startExpiryTimer(); // Reset 10 min expiry
+                        } else {
+                            resendAlert.className = 'small mt-2 text-danger';
+                            resendAlert.textContent = result.message || 'Failed to resend code.';
+                            resendAlert.style.display = 'block';
+                            resendBtn.disabled = false;
+                        }
+                    } catch (err) {
+                        resendAlert.className = 'small mt-2 text-danger';
+                        resendAlert.textContent = 'Connection error. Please try again.';
+                        resendAlert.style.display = 'block';
+                        resendBtn.disabled = false;
+                    }
+                });
+            }
+        })();
+    </script>
+}

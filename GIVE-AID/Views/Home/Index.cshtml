@@ -11,71 +11,151 @@
     int partnerCount = ViewBag.PartnerCount != null ? Convert.ToInt32(ViewBag.PartnerCount) : 0;
 }
 
-<!-- 1. World-Class Centered Cinematic Hero Section (Zero Gradients, Solid Overlays) -->
-<section class="hero-grand-centered">
+<!-- 1. Next-Gen Modern Split Hero Section with Interactive 3D Spotlight -->
+<section class="hero-modern-split">
     <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=85" alt="Give-AID Global Reach" class="hero-media-bg">
     <div class="hero-solid-scrim"></div>
+    <div class="hero-ambient-orb-1"></div>
+    <div class="hero-ambient-orb-2"></div>
 
-    <div class="container hero-inner-content text-center">
-        <!-- Status Pill -->
-        <div class="hero-beacon-pill mx-auto">
-            <span class="live-beacon-dot"></span>
-            <span>Certified Global Relief Platform &bull; 140+ Audited Non-Profits</span>
-        </div>
-        
-        <!-- Grand Headline -->
-        <h1 class="hero-headline-grand">
-            Empowering Hope.<br>
-            <span class="hero-highlight-amber">Transforming Lives Worldwide.</span>
-        </h1>
-        
-        <!-- Subheadline -->
-        <p class="hero-subheadline-editorial mx-auto">
-            Give-AID unites verified humanitarian organizations, urgent welfare initiatives, donors, and field volunteers. 100% of your public contributions go directly to life-saving frontline relief.
-        </p>
-
-        <!-- Quick Donation Horizontal Interactive Widget -->
-        <div class="hero-donation-bar-widget mx-auto mb-4">
-            <form asp-controller="Donate" asp-action="Index" method="get" class="d-flex flex-column flex-md-row align-items-center gap-2">
-                <div class="d-flex align-items-center gap-1 flex-wrap justify-content-center">
-                    <button type="button" class="hero-preset-btn active" data-amount="25">$25</button>
-                    <button type="button" class="hero-preset-btn" data-amount="50">$50</button>
-                    <button type="button" class="hero-preset-btn" data-amount="100">$100</button>
-                    <button type="button" class="hero-preset-btn" data-amount="250">$250</button>
-                    <button type="button" class="hero-preset-btn" data-amount="500">$500</button>
-                </div>
-                
-                <div class="input-group hero-amount-group">
-                    <span class="input-group-text bg-transparent border-0 text-white fw-bold">$</span>
-                    <input type="number" id="HeroCustomAmount" name="amount" class="form-control bg-transparent border-0 text-white fw-bold fs-5" value="25" min="1" max="100000" placeholder="Custom">
+    <div class="container hero-split-container position-relative" style="z-index: 5;">
+        <div class="row align-items-center g-5">
+            <!-- Left: Impactful Headline & Interactive Giving Widget -->
+            <div class="col-lg-7 text-center text-lg-start">
+                <!-- Live Status Pill -->
+                <div class="hero-beacon-pill">
+                    <span class="live-beacon-dot"></span>
+                    <span>Direct Relief Network &bull; 140+ Audited Non-Profits</span>
                 </div>
 
-                <button type="submit" class="btn btn-accent-giveaid btn-pill text-nowrap px-4 py-2 fw-bold">
-                    <i class="bi bi-heart-fill me-1"></i> Donate Now
-                </button>
-            </form>
-        </div>
+                <!-- Grand Kinetic Headline -->
+                <h1 class="hero-headline-grand">
+                    Empowering Hope for<br>
+                    <span class="hero-highlight-amber hero-typewriter-text" id="heroTypewriter">Children's Education</span>
+                </h1>
 
-        <!-- Secondary Navigation Actions -->
-        <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
-            <a class="btn btn-outline-giveaid btn-pill text-white border-light border-opacity-40 px-4" asp-controller="Donate" asp-action="Index">
-                <i class="bi bi-fire text-danger me-1"></i> Urgent Causes
-            </a>
-            <a class="btn btn-outline-giveaid btn-pill text-white border-light border-opacity-40 px-4" asp-controller="Programmes" asp-action="Index">
-                <i class="bi bi-compass me-1"></i> Volunteer Programmes
-            </a>
-        </div>
+                <!-- Subtitle -->
+                <p class="hero-subheadline-editorial">
+                    Give-AID unites verified humanitarian organizations, urgent welfare initiatives, donors, and field volunteers. 100% of your contributions go directly to life-saving frontline relief.
+                </p>
 
-        <!-- Trust Badges -->
-        <div class="hero-trust-seals justify-content-center">
-            <span><i class="bi bi-shield-check text-success me-1"></i>256-Bit SSL Encrypted</span>
-            <span><i class="bi bi-file-earmark-pdf-fill text-warning me-1"></i>Instant Tax-Deductible Receipt</span>
-            <span><i class="bi bi-patch-check-fill text-primary me-1"></i>100% Direct NGO Disbursal</span>
+                <!-- Interactive Donation Box with Live Impact Preview -->
+                <div class="hero-donation-card-modern">
+                    <form asp-controller="Donate" asp-action="Index" method="get">
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button type="button" class="hero-preset-btn active" data-amount="25" data-impact="Provides 1 week of clean drinking water for a child">$25</button>
+                            <button type="button" class="hero-preset-btn" data-amount="50" data-impact="Feeds an entire displaced family of 4 for 2 weeks">$50</button>
+                            <button type="button" class="hero-preset-btn" data-amount="100" data-impact="Supplies emergency medical care kits &amp; antibiotics">$100</button>
+                            <button type="button" class="hero-preset-btn" data-amount="250" data-impact="Funds child literacy supplies &amp; tuition for 6 months">$250</button>
+                            <button type="button" class="hero-preset-btn" data-amount="500" data-impact="Equips a field shelter and emergency sanitation station">$500</button>
+                        </div>
+
+                        <!-- Live Impact Calculator Output -->
+                        <div class="hero-impact-preview mb-3">
+                            <i class="bi bi-stars text-warning me-2"></i>
+                            <span id="heroImpactText">Provides 1 week of clean drinking water for a child</span>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <div class="input-group hero-amount-group-modern flex-grow-1">
+                                <span class="input-group-text bg-transparent border-0 text-white fw-bold fs-5">$</span>
+                                <input type="number" id="HeroCustomAmount" name="amount" class="form-control bg-transparent border-0 text-white fw-bold fs-5" value="25" min="1" max="100000" placeholder="Custom">
+                            </div>
+                            <button type="submit" class="btn btn-accent-giveaid btn-pill text-nowrap px-4 py-3 fw-bold hero-submit-pulse">
+                                <i class="bi bi-heart-fill me-2"></i> Donate Directly
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Social Proof & Trust Badges -->
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-4 mt-4 text-white-50 small">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="hero-avatar-stack">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&q=80" alt="Donor">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt="Donor">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="Donor">
+                            <span class="avatar-count">+14k</span>
+                        </div>
+                        <span class="text-white fw-semibold">14,200+ Donors Joined</span>
+                    </div>
+                    <div class="vr bg-white opacity-25 d-none d-sm-block" style="height: 20px;"></div>
+                    <div><i class="bi bi-shield-check text-success me-1"></i>256-Bit SSL Encrypted</div>
+                    <div><i class="bi bi-file-earmark-pdf-fill text-warning me-1"></i>Tax-Deductible</div>
+                </div>
+            </div>
+
+            <!-- Right: 3D Floating Emergency Spotlight Showcase -->
+            <div class="col-lg-5">
+                <div class="hero-3d-card-stage">
+                    <!-- Floating Metric Chip 1 -->
+                    <div class="hero-floating-chip chip-top-left">
+                        <div class="chip-icon bg-success-subtle text-success"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div>
+                            <div class="chip-title">100% Direct Disbursal</div>
+                            <div class="chip-sub">Zero Intermediary Fees</div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Metric Chip 2 -->
+                    <div class="hero-floating-chip chip-bottom-right">
+                        <div class="chip-icon bg-primary-subtle text-primary"><i class="bi bi-patch-check-fill"></i></div>
+                        <div>
+                            <div class="chip-title">Verified NGO Partner</div>
+                            <div class="chip-sub">Care International</div>
+                        </div>
+                    </div>
+
+                    <!-- Main Showcase Card -->
+                    @{
+                        var spotlightCause = featuredCauses.FirstOrDefault();
+                        string spotImg = (spotlightCause != null && !string.IsNullOrEmpty(spotlightCause.ImagePath)) ? spotlightCause.ImagePath : "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=600&q=80";
+                        string spotTitle = spotlightCause != null ? spotlightCause.Name : "Emergency Gaza Relief & Medical Support";
+                        decimal spotRaised = spotlightCause != null ? spotlightCause.AmountRaised : 45200m;
+                        decimal spotGoal = spotlightCause != null ? spotlightCause.GoalAmount : 60000m;
+                        int spotPercent = spotlightCause != null ? (int)spotlightCause.ProgressPercentage : 75;
+                        int spotId = spotlightCause != null ? spotlightCause.Id : 1;
+                    }
+                    <div class="hero-spotlight-card" id="heroSpotlightCard">
+                        <div class="spotlight-media-wrap">
+                            <img src="@spotImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@spotTitle" class="spotlight-img">
+                            <div class="spotlight-overlay"></div>
+                            <span class="spotlight-urgent-pill"><span class="live-beacon-dot"></span> Most Urgent Priority</span>
+                            <span class="spotlight-category-pill">Emergency Response</span>
+                        </div>
+                        <div class="spotlight-content">
+                            <h4 class="spotlight-title">@spotTitle</h4>
+                            <p class="spotlight-desc small text-muted mb-3">
+                                Frontline medical supplies and clean drinking water rations for families displaced by humanitarian crisis.
+                            </p>
+
+                            <!-- Animated Funding Meter -->
+                            <div class="card-funding-meter mb-3">
+                                <div class="d-flex justify-content-between small fw-bold mb-2">
+                                    <span class="text-main">Raised: <strong class="text-success">$@spotRaised.ToString("N0")</strong></span>
+                                    <span class="text-muted">Remaining: $@Math.Max(0, spotGoal - spotRaised).ToString("N0")</span>
+                                </div>
+                                <div class="card-progress-bar-luxury">
+                                    <div class="progress-fill progress-fill-animated" style="width: @spotPercent%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mt-1">
+                                    <span>Goal: $@spotGoal.ToString("N0")</span>
+                                    <span class="fw-bold text-success">@spotPercent% Funded</span>
+                                </div>
+                            </div>
+
+                            <a class="btn btn-accent-giveaid w-100 btn-pill fw-bold py-2 shadow-sm" asp-controller="Donate" asp-action="Index" asp-route-causeId="@spotId">
+                                <i class="bi bi-heart-fill me-1"></i> Support This Urgent Cause &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- 2. Elevated 4-Column Impact Statistics Strip -->
+<!-- 2. Elevated 4-Column Impact Statistics Strip with Counter Animations -->
 <div class="container impact-strip-container">
     <div class="impact-strip-luxury">
         <div class="row g-4 align-items-center">
@@ -124,7 +204,7 @@
 </div>
 
 <!-- SCROLL VIDEO — Full-Screen Sticky Canvas -->
-<div id="scrubTrack" class="scrub-track">
+<div id="scrubTrack" class="scrub-track" data-frames-base="/frames/frame_" data-total-frames="550">
     <div class="scrub-sticky-wrap">
         <canvas id="scrubCanvas" class="scrub-canvas"></canvas>
         <div class="scrub-overlay-text">
@@ -135,9 +215,8 @@
     </div>
 </div>
 
-<div class="container mb-5 mt-4">
-    <!-- 3. Urgent Welfare Priorities -->
-
+<div class="container mb-5 mt-5">
+    <!-- 3. Urgent Welfare Priorities with Interactive 3D Tilt & Quick-Donation Buttons -->
     <section class="mb-5 py-4 reveal-on-scroll">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom border-subtle">
             <div>
@@ -154,32 +233,39 @@
             {
                 string causeImg = string.IsNullOrEmpty(cause.ImagePath) ? "/images/placeholder.svg" : cause.ImagePath;
                 <div class="col-lg-4 col-md-6">
-                    <div class="giveaid-card-luxury">
+                    <div class="giveaid-card-luxury card-tiltable">
                         <div class="card-media-wrapper">
                             <img src="@causeImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@cause.Name">
                             <span class="card-badge-floating">@cause.Category</span>
-                            <span class="card-status-pill"><i class="bi bi-lightning-fill"></i> Urgent</span>
+                            <span class="card-status-pill"><span class="live-beacon-dot"></span> Urgent</span>
                         </div>
                         <div class="card-body-luxury">
                             <h5 class="card-title-luxury">@cause.Name</h5>
                             <p class="card-desc-luxury">@cause.Description</p>
                             
                             <!-- Minimalist Funding Meter -->
-                            <div class="card-funding-meter">
+                            <div class="card-funding-meter mb-3">
                                 <div class="d-flex justify-content-between small fw-bold mb-2">
                                     <span class="text-main">Raised: <strong class="text-success">$@cause.AmountRaised.ToString("N0")</strong></span>
-                                    <span class="text-muted">Goal: $@cause.GoalAmount.ToString("N0")</span>
+                                    <span class="text-muted">Remaining: $@cause.RemainingAmount.ToString("N0")</span>
                                 </div>
                                 <div class="card-progress-bar-luxury">
-                                    <div class="progress-fill" style="width: @cause.ProgressPercentage%"></div>
+                                    <div class="progress-fill progress-fill-animated" style="width: @cause.ProgressPercentage%"></div>
                                 </div>
                                 <div class="d-flex justify-content-between small text-muted">
-                                    <span>Direct Allocation</span>
+                                    <span>Goal: $@cause.GoalAmount.ToString("N0")</span>
                                     <span class="fw-bold text-main">@cause.ProgressPercentage% Funded</span>
                                 </div>
                             </div>
 
-                            <a class="btn btn-accent-giveaid w-100 btn-pill" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id">
+                            <!-- 1-Click Quick Donate Amounts -->
+                            <div class="d-flex gap-2 mb-3">
+                                <a class="btn btn-sm btn-outline-giveaid flex-fill py-1 fw-bold rounded-pill" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id" asp-route-amount="20">$20</a>
+                                <a class="btn btn-sm btn-outline-giveaid flex-fill py-1 fw-bold rounded-pill" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id" asp-route-amount="50">$50</a>
+                                <a class="btn btn-sm btn-outline-giveaid flex-fill py-1 fw-bold rounded-pill" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id" asp-route-amount="100">$100</a>
+                            </div>
+
+                            <a class="btn btn-accent-giveaid w-100 btn-pill fw-bold" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id">
                                 <i class="bi bi-heart-fill me-1"></i> Donate to Cause
                             </a>
                         </div>
@@ -189,7 +275,7 @@
         </div>
     </section>
 
-    <!-- 4. Featured Field Programmes -->
+    <!-- 4. Featured Field Programmes with Calendar Leaf Badge -->
     <section class="mb-5 py-4 reveal-on-scroll">
         <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 pb-2 border-bottom border-subtle">
             <div>
@@ -206,11 +292,16 @@
             {
                 string progImg = string.IsNullOrEmpty(prog.ImagePath) ? "/images/placeholder.svg" : prog.ImagePath;
                 int registeredCount = prog.Registrations != null ? prog.Registrations.Count(r => r.Status != "Cancelled") : 0;
+                int spotsLeft = Math.Max(0, prog.MaxParticipants - registeredCount);
                 <div class="col-lg-4 col-md-6">
-                    <div class="giveaid-card-luxury">
+                    <div class="giveaid-card-luxury card-tiltable">
                         <div class="card-media-wrapper">
                             <img src="@progImg" onerror="this.onerror=null; this.src='/images/placeholder.svg';" class="card-media-img" alt="@prog.Title">
                             <span class="card-badge-floating">@prog.Category</span>
+                            <div class="card-calendar-badge">
+                                <span class="cal-month">@prog.StartDate.ToString("MMM").ToUpper()</span>
+                                <span class="cal-day">@prog.StartDate.ToString("dd")</span>
+                            </div>
                         </div>
                         <div class="card-body-luxury">
                             <div class="card-meta-host">
@@ -221,17 +312,20 @@
                             <p class="card-desc-luxury">@prog.Description</p>
                             
                             <div class="p-3 bg-surface-elevated rounded-3 mb-3 small text-muted border border-subtle">
-                                <div class="d-flex justify-content-between mb-1">
+                                <div class="d-flex justify-content-between mb-2">
                                     <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>@prog.Location.Split(',')[0]</span>
-                                    <span><i class="bi bi-calendar3 text-primary me-1"></i>@prog.StartDate.ToString("MMM dd")</span>
+                                    <span class="badge bg-primary-subtle text-primary fw-semibold">@spotsLeft Spots Left</span>
                                 </div>
-                                <div class="d-flex justify-content-between">
-                                    <span><i class="bi bi-people-fill text-info me-1"></i>Volunteers</span>
-                                    <strong class="text-main">@registeredCount / @prog.MaxParticipants Enrolled</strong>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: @((registeredCount * 100) / Math.Max(1, prog.MaxParticipants))%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1 text-muted small">
+                                    <span>@registeredCount Enrolled</span>
+                                    <span>Max @prog.MaxParticipants</span>
                                 </div>
                             </div>
 
-                            <a class="btn btn-primary-giveaid w-100 btn-pill" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
+                            <a class="btn btn-primary-giveaid w-100 btn-pill fw-bold" asp-controller="Programmes" asp-action="Details" asp-route-id="@prog.Id">
                                 View Details &amp; Register &rarr;
                             </a>
                         </div>
@@ -241,7 +335,7 @@
         </div>
     </section>
 
-    <!-- 5. 3 Pillars of Transparency -->
+    <!-- 5. 3 Pillars of Transparency Bento Grid -->
     <section class="mb-5 py-4 reveal-on-scroll">
         <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
             <div class="text-center mb-5">
@@ -252,8 +346,8 @@
             
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
-                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px;">
+                    <div class="bento-feature-box h-100">
+                        <div class="bento-icon-wrapper mb-3 text-primary">
                             <i class="bi bi-coin"></i>
                         </div>
                         <h5 class="fw-bold text-main font-heading mb-2">100% Direct Disbursal</h5>
@@ -263,8 +357,8 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
-                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px; background-color: var(--brand-success-subtle); color: var(--brand-success);">
+                    <div class="bento-feature-box h-100">
+                        <div class="bento-icon-wrapper mb-3 text-success">
                             <i class="bi bi-patch-check"></i>
                         </div>
                         <h5 class="fw-bold text-main font-heading mb-2">Strict NGO Due Diligence</h5>
@@ -274,8 +368,8 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-4 rounded-4 bg-surface-elevated border border-subtle h-100 text-center">
-                        <div class="impact-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px; background-color: var(--brand-accent-subtle); color: var(--brand-accent);">
+                    <div class="bento-feature-box h-100">
+                        <div class="bento-icon-wrapper mb-3 text-warning">
                             <i class="bi bi-receipt-cutoff"></i>
                         </div>
                         <h5 class="fw-bold text-main font-heading mb-2">Instant Tax Certificates</h5>
@@ -288,7 +382,7 @@
         </div>
     </section>
 
-    <!-- 6. Global Institutional Partners -->
+    <!-- 6. Strategic Alliances — Infinite Smooth Marquee Ribbon -->
     <section class="mb-5 py-4 reveal-on-scroll">
         <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
             <div class="text-center mb-4">
@@ -296,17 +390,27 @@
                 <h3 class="section-heading-editorial">Our Global Corporate &amp; Non-Profit Partners</h3>
                 <p class="section-desc-editorial mx-auto">Working hand in hand with leading organizations to scale relief efforts worldwide.</p>
             </div>
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3 align-items-center text-center">
-                @foreach (var partner in partners)
-                {
-                    string partnerLogo = string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath;
-                    <div class="col">
-                        <div class="p-3 rounded-3 bg-surface-elevated border border-subtle h-100 d-flex flex-column align-items-center justify-content-center">
-                            <img src="@partnerLogo" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name" class="img-fluid mb-2" style="max-height: 44px; object-fit: contain;">
-                            <small class="fw-bold text-main text-truncate w-100">@partner.Name</small>
+            
+            <div class="partner-marquee-container">
+                <div class="partner-marquee-track">
+                    @foreach (var partner in partners)
+                    {
+                        string partnerLogo = string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath;
+                        <div class="partner-logo-item">
+                            <img src="@partnerLogo" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name">
+                            <span>@partner.Name</span>
                         </div>
-                    </div>
-                }
+                    }
+                    <!-- Duplicated for continuous smooth marquee effect -->
+                    @foreach (var partner in partners)
+                    {
+                        string partnerLogo = string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath;
+                        <div class="partner-logo-item">
+                            <img src="@partnerLogo" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name">
+                            <span>@partner.Name</span>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     </section>
@@ -320,7 +424,7 @@
         </div>
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                <div class="giveaid-testimonial-card h-100 d-flex flex-column">
                     <div class="text-warning mb-3 fs-6">
                         <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                     </div>
@@ -331,13 +435,13 @@
                         <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center" style="width:44px; height:44px; background-color: var(--brand-primary);">SD</div>
                         <div>
                             <h6 class="fw-bold mb-0 text-main font-heading">Sarah Davis</h6>
-                            <small class="text-muted">Monthly Sustaining Donor</small>
+                            <small class="text-muted">Monthly Sustaining Donor &bull; <i class="bi bi-patch-check-fill text-success"></i> Verified</small>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                <div class="giveaid-testimonial-card h-100 d-flex flex-column">
                     <div class="text-warning mb-3 fs-6">
                         <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                     </div>
@@ -348,13 +452,13 @@
                         <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center" style="width:44px; height:44px; background-color: var(--brand-accent);">RK</div>
                         <div>
                             <h6 class="fw-bold mb-0 text-main font-heading">Robert Keller</h6>
-                            <small class="text-muted">Emergency Field Volunteer</small>
+                            <small class="text-muted">Emergency Field Volunteer &bull; <i class="bi bi-patch-check-fill text-success"></i> Verified</small>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle h-100 d-flex flex-column">
+                <div class="giveaid-testimonial-card h-100 d-flex flex-column">
                     <div class="text-warning mb-3 fs-6">
                         <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                     </div>
@@ -373,19 +477,19 @@
         </div>
     </section>
 
-    <!-- 8. Solid Luxury Call-to-Action Banner (Zero Gradients) -->
+    <!-- 8. Grand Call-to-Action Luxury Banner -->
     <section class="mb-5 py-4 reveal-on-scroll">
-        <div class="p-5 text-center rounded-4 shadow-lg text-white" style="background-color: var(--brand-primary);">
-            <span class="badge badge-accent-solid mb-3">STAND WITH HUMANITY</span>
+        <div class="cta-banner-luxury text-center rounded-4 shadow-lg text-white">
+            <span class="badge badge-accent-solid mb-3"><i class="bi bi-heart-fill me-1"></i> STAND WITH HUMANITY</span>
             <h2 class="display-6 fw-bold mb-3 text-white font-heading">Be the Catalyst for Human Dignity Today</h2>
             <p class="lead mb-4 mx-auto text-white text-opacity-90" style="max-width: 650px;">
                 Every contribution, large or small, directly provides immediate nutrition, clean drinking water, and educational opportunities to families facing severe crisis.
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-3">
-                <a class="btn btn-accent-giveaid btn-lg px-5 shadow btn-pill" asp-controller="Donate" asp-action="Index">
+                <a class="btn btn-accent-giveaid btn-lg px-5 shadow btn-pill fw-bold" asp-controller="Donate" asp-action="Index">
                     <i class="bi bi-heart-fill me-2"></i> Donate Now
                 </a>
-                <a class="btn btn-outline-light btn-lg px-4 btn-pill" asp-controller="Account" asp-action="Register">
+                <a class="btn btn-outline-light btn-lg px-4 btn-pill fw-bold" asp-controller="Account" asp-action="Register">
                     <i class="bi bi-person-plus-fill me-2"></i> Join as Volunteer
                 </a>
             </div>

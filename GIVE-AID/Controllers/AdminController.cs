@@ -922,5 +922,88 @@ namespace GiveAid.Controllers
             byte[] buffer = Encoding.UTF8.GetBytes(builder.ToString());
             return File(buffer, "text/csv", $"GiveAid_Users_Report_{DateTime.UtcNow:yyyyMMdd}.csv");
         }
+
+        // GET: /Admin/Chat
+        [HttpGet]
+        public async Task<IActionResult> Chat(string? userId = null)
+        {
+            var adminUser = await _userManager.GetUserAsync(User);
+            if (adminUser == null) return Challenge();
+
+            // Fetch distinct users who have sent or received messages from admins
+            var distinctUserIds = await _context.ChatMessages
+                .Where(m => m.SenderId == adminUser.Id || m.ReceiverId == adminUser.Id)
+                .Select(m => m.SenderId == adminUser.Id ? m.ReceiverId : m.SenderId)
+                .Distinct()
+                .ToListAsync();
+
+            // If no threads yet, include regular registered users
+            if (!distinctUserIds.Any())
+            {
+                distinctUserIds = await _context.Users
+                    .Where(u => u.Id != adminUser.Id)
+                    .Take(8)
+                    .Select(u => u.Id)
+                    .ToListAsync();
+            }
+
+            var userThreads = new List<GiveAid.ViewModels.AdminChatUserViewModel>();
+
+            foreach (var uId in distinctUserIds)
+            {
+                var u = await _userManager.FindByIdAsync(uId);
+                if (u == null) continue;
+
+                var lastMsg = await _context.ChatMessages
+                    .Where(m => (m.SenderId == adminUser.Id && m.ReceiverId == uId) ||
+                                (m.SenderId == uId && m.ReceiverId == adminUser.Id))
+                    .OrderByDescending(m => m.SentAt)
+                    .FirstOrDefaultAsync();
+
+                var unreadCount = await _context.ChatMessages
+                    .Where(m => m.SenderId == uId && m.ReceiverId == adminUser.Id && !m.IsRead)
+                    .CountAsync();
+
+                userThreads.Add(new GiveAid.ViewModels.AdminChatUserViewModel
+                {
+                    UserId = u.Id,
+                    UserName = u.FullName,
+                    UserEmail = u.Email ?? "",
+                    LastMessage = lastMsg?.Message ?? "No messages yet",
+                    LastMessageTime = lastMsg?.SentAt.ToString("hh:mm tt") ?? "",
+                    UnreadCount = unreadCount
+                });
+            }
+
+            // Determine active selected user
+            string activeUserId = userId ?? userThreads.FirstOrDefault()?.UserId ?? "";
+            var activeUser = !string.IsNullOrEmpty(activeUserId) ? await _userManager.FindByIdAsync(activeUserId) : null;
+
+            var activeConversation = new List<ChatMessage>();
+            if (activeUser != null)
+            {
+                activeConversation = await _context.ChatMessages
+                    .Where(m => (m.SenderId == adminUser.Id && m.ReceiverId == activeUserId) ||
+                                (m.SenderId == activeUserId && m.ReceiverId == adminUser.Id))
+                    .OrderBy(m => m.SentAt)
+                    .Include(m => m.Sender)
+                    .ToListAsync();
+
+                // Mark unread as read
+                var unread = activeConversation.Where(m => m.SenderId == activeUserId && !m.IsRead).ToList();
+                if (unread.Any())
+                {
+                    unread.ForEach(m => m.IsRead = true);
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            ViewBag.ActiveUser = activeUser;
+            ViewBag.ActiveUserId = activeUserId;
+            ViewBag.AdminUser = adminUser;
+            ViewBag.ActiveConversation = activeConversation;
+
+            return View(userThreads);
+        }
     }
 }

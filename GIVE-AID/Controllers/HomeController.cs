@@ -46,6 +46,7 @@ namespace GiveAid.Controllers
 
             var featuredProgrammes = await _context.Programmes
                 .Include(p => p.NGO)
+                .Include(p => p.Registrations)
                 .Where(p => p.IsActive)
                 .OrderBy(p => p.StartDate)
                 .Take(3)

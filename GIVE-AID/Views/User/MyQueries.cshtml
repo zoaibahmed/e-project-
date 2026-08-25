@@ -1,57 +1,73 @@
 @model IEnumerable<GiveAid.Models.Query>
 @{
-    ViewData["Title"] = "My Queries - Give-AID";
+    ViewData["Title"] = "Member Support Desk - Give-AID";
 }
 
 <div class="container py-5">
     <partial name="_Alerts" />
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
         <div>
-            <span class="badge badge-primary-solid mb-1">MEMBER SUPPORT</span>
-            <h2 class="fw-bold text-main mb-0 font-heading"><i class="bi bi-question-circle text-warning me-2"></i>My Queries &amp; Support Tickets</h2>
-            <p class="text-muted small mb-0">Submit questions or concerns to our administrative support desk and view real-time replies.</p>
+            <span class="badge badge-accent-solid mb-2"><i class="bi bi-headset me-1"></i> MEMBER SUPPORT &amp; TICKETS</span>
+            <h2 class="fw-bold text-main mb-1 font-heading">Humanitarian Support Desk</h2>
+            <p class="text-muted small mb-0">Submit inquiries, request tax certificates, or ask questions to our executive administration team.</p>
         </div>
-        <button class="btn btn-primary-giveaid btn-pill" data-bs-toggle="collapse" data-bs-target="#newQueryForm">
-            <i class="bi bi-plus-circle me-1"></i> Submit New Query
+        <button class="btn btn-primary-giveaid btn-pill fw-bold shadow-sm" data-bs-toggle="collapse" data-bs-target="#newQueryForm">
+            <i class="bi bi-plus-circle-fill me-1"></i> Open New Support Ticket
         </button>
     </div>
 
     <!-- Collapse Form to Raise Query -->
     <div class="collapse mb-5" id="newQueryForm">
-        <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle">
-            <h4 class="fw-bold text-main mb-3 font-heading">Raise a New Query Ticket</h4>
+        <div class="bg-surface p-4 p-md-5 rounded-4 shadow border border-subtle">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
+                <div class="brand-icon-box" style="width: 44px; height: 44px;">
+                    <i class="bi bi-ticket-detailed-fill"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold text-main mb-0 font-heading">Open a New Support Ticket</h4>
+                    <small class="text-muted">Our support agents typically review and reply to tickets within 1–2 hours.</small>
+                </div>
+            </div>
 
             <form asp-action="CreateQuery" method="post">
                 @Html.AntiForgeryToken()
 
                 <div class="row g-3">
                     <div class="col-md-8">
-                        <label class="form-label fw-semibold text-main">Subject *</label>
-                        <input name="Subject" class="form-control" placeholder="Brief summary of your question" required />
+                        <label class="form-label fw-semibold text-main">Ticket Subject *</label>
+                        <input name="Subject" class="form-control form-control-lg" placeholder="e.g., Question regarding tax deduction certificate / Volunteer drive" required />
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold text-main">Category *</label>
-                        <select name="Category" class="form-select" required>
-                            <option value="Donation">Donation</option>
-                            <option value="Programme">Programme</option>
-                            <option value="Account">Account</option>
-                            <option value="NGO">NGO Partnership</option>
-                            <option value="General" selected>General</option>
+                        <label class="form-label fw-semibold text-main">Inquiry Category *</label>
+                        <select name="Category" class="form-select form-select-lg" required>
+                            <option value="Donation & Tax Receipts">Donation &amp; Tax Receipts</option>
+                            <option value="Volunteer Programmes">Volunteer Programmes</option>
+                            <option value="NGO Partnership">NGO Partnership</option>
+                            <option value="Account & Security">Account &amp; Security</option>
+                            <option value="General Inquiry" selected>General Inquiry</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label fw-semibold text-main">Message *</label>
-                        <textarea name="Message" class="form-control" rows="4" placeholder="Describe your question or issue in detail..." required></textarea>
+                        <label class="form-label fw-semibold text-main">Detailed Message / Inquiry *</label>
+                        <textarea name="Message" class="form-control" rows="5" placeholder="Please describe your question or issue in detail. Include any relevant transaction or event reference numbers if applicable..." required></textarea>
                     </div>
 
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary-giveaid btn-pill px-4">
-                            <i class="bi bi-send-fill me-1"></i> Submit Ticket
-                        </button>
+                    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2">
+                        <span class="text-muted small">
+                            <i class="bi bi-shield-check text-success me-1"></i> Responses will be posted here and emailed to your registered address.
+                        </span>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-giveaid btn-pill" data-bs-toggle="collapse" data-bs-target="#newQueryForm">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-accent-giveaid btn-pill px-4 fw-bold">
+                                <i class="bi bi-send-fill me-1"></i> Submit Ticket &rarr;
+                            </button>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -61,55 +77,71 @@
     @if (!Model.Any())
     {
         <div class="empty-state-luxury my-4">
-            <i class="bi bi-chat-left-dots empty-state-icon"></i>
-            <h4 class="fw-bold text-main">No Queries Raised Yet</h4>
-            <p class="text-muted">Need help with a donation, tax certificate, or event registration? Submit your query above!</p>
+            <i class="bi bi-chat-heart-fill empty-state-icon text-primary"></i>
+            <h4 class="fw-bold text-main font-heading mb-2">No Active Support Tickets</h4>
+            <p class="text-muted mb-4" style="max-width: 540px; margin: 0 auto;">Need assistance with an urgent field drive, donation confirmation, or partner NGO verification? Submit your ticket above or talk to our live AI Assistant!</p>
+            <button class="btn btn-primary-giveaid btn-pill" data-bs-toggle="collapse" data-bs-target="#newQueryForm">
+                <i class="bi bi-plus-circle me-1"></i> Open Your First Ticket
+            </button>
         </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-luxury align-middle mb-0 shadow-sm">
-                <thead>
-                    <tr>
-                        <th>Ticket ID</th>
-                        <th>Subject</th>
-                        <th>Category</th>
-                        <th>Status</th>
-                        <th>Date Raised</th>
-                        <th>Replies</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var q in Model)
-                    {
-                        string badgeClass = q.Status switch
-                        {
-                            "Replied" => "badge-success-solid",
-                            "In Progress" => "badge-primary-solid",
-                            "Closed" => "badge-danger-solid",
-                            _ => "badge-accent-solid"
-                        };
-
+        <div class="bg-surface rounded-4 shadow-sm border border-subtle overflow-hidden">
+            <div class="p-3 bg-surface-elevated border-bottom border-subtle d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-main small text-uppercase letter-spacing-1">Ticket History (@Model.Count())</span>
+                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold">
+                    <i class="bi bi-clock-history me-1"></i> Active Desk SLA: &lt; 2 Hours
+                </span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-luxury align-middle mb-0">
+                    <thead>
                         <tr>
-                            <td><code class="fw-bold text-main">#QRY-@q.Id.ToString("D4")</code></td>
-                            <td><strong class="text-main">@q.Subject</strong></td>
-                            <td><span class="badge badge-primary-solid">@q.Category</span></td>
-                            <td><span class="badge @badgeClass">@q.Status</span></td>
-                            <td class="text-muted">@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
-                            <td>
-                                <span class="badge bg-surface-elevated text-main border border-subtle"><i class="bi bi-reply-fill me-1"></i>@q.Replies.Count</span>
-                            </td>
-                            <td class="text-end">
-                                <a class="btn btn-sm btn-outline-giveaid btn-pill" asp-controller="User" asp-action="QueryDetails" asp-route-id="@q.Id">
-                                    View Thread
-                                </a>
-                            </td>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Date Raised</th>
+                            <th>Replies</th>
+                            <th class="text-end">Action</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var q in Model)
+                        {
+                            string badgeClass = q.Status switch
+                            {
+                                "Replied" => "badge-success-solid",
+                                "In Progress" => "badge-primary-solid",
+                                "Closed" => "badge-danger-solid",
+                                _ => "badge-accent-solid"
+                            };
+
+                            <tr>
+                                <td><code class="fw-bold text-main">#QRY-@q.Id.ToString("D4")</code></td>
+                                <td>
+                                    <strong class="text-main font-heading">@q.Subject</strong>
+                                    <small class="d-block text-muted text-truncate" style="max-width: 320px;">@q.Message</small>
+                                </td>
+                                <td><span class="badge badge-primary-solid">@q.Category</span></td>
+                                <td><span class="badge @badgeClass">@q.Status</span></td>
+                                <td class="text-muted">@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge bg-surface-elevated text-main border border-subtle">
+                                        <i class="bi bi-chat-text-fill me-1 text-primary"></i>@q.Replies.Count
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-giveaid btn-pill fw-bold" asp-controller="User" asp-action="QueryDetails" asp-route-id="@q.Id">
+                                        View Thread &rarr;
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     }
 </div>

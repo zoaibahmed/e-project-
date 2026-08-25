@@ -41,6 +41,9 @@ namespace GiveAid.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [NotMapped]
+        public decimal RemainingAmount => Math.Max(0, GoalAmount - AmountRaised);
+
+        [NotMapped]
         public double ProgressPercentage => GoalAmount > 0 ? Math.Min(100.0, (double)(AmountRaised / GoalAmount * 100)) : 0;
 
         // Navigation

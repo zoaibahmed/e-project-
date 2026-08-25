@@ -1,33 +1,34 @@
 @model IEnumerable<GiveAid.Models.Query>
 @{
     Layout = "_AdminLayout";
-    ViewData["Title"] = "Queries Management";
+    ViewData["Title"] = "Support Queries Management";
     var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 border-bottom border-subtle">
     <div>
-        <h2 class="fw-bold text-dark mb-0"><i class="bi bi-chat-left-text text-teal me-2"></i>User Queries Management</h2>
-        <p class="text-muted small mb-0">View user query tickets, update status, and post administrative responses.</p>
+        <span class="badge badge-accent-solid mb-1"><i class="bi bi-headset me-1"></i> SUPPORT DESK</span>
+        <h2 class="fw-bold text-main mb-0 font-heading">Support &amp; Query Management</h2>
+        <p class="text-muted small mb-0">Review incoming donor and volunteer inquiry tickets, assign status, and send official replies.</p>
     </div>
 </div>
 
 <!-- Status Filter Tabs -->
-<div class="d-flex gap-2 mb-4">
-    <a class="btn @(selectedStatus == "All" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="All">All Tickets</a>
-    <a class="btn @(selectedStatus == "Open" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Open">Open</a>
-    <a class="btn @(selectedStatus == "In Progress" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="In Progress">In Progress</a>
-    <a class="btn @(selectedStatus == "Replied" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Replied">Replied</a>
-    <a class="btn @(selectedStatus == "Closed" ? "btn-primary-giveaid" : "btn-outline-secondary") btn-sm rounded-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Closed">Closed</a>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn @(selectedStatus == "All" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-sm btn-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="All">All Tickets (@Model.Count())</a>
+    <a class="btn @(selectedStatus == "Open" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-sm btn-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Open">Open</a>
+    <a class="btn @(selectedStatus == "In Progress" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-sm btn-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="In Progress">In Progress</a>
+    <a class="btn @(selectedStatus == "Replied" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-sm btn-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Replied">Replied</a>
+    <a class="btn @(selectedStatus == "Closed" ? "btn-primary-giveaid" : "btn-outline-giveaid") btn-sm btn-pill" asp-controller="Admin" asp-action="Queries" asp-route-status="Closed">Closed</a>
 </div>
 
-<div class="bg-white rounded-4 shadow-sm border overflow-hidden">
+<div class="admin-card p-0 overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+        <table class="table table-luxury align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Ticket ID</th>
-                    <th>User</th>
+                    <th>User / Contact</th>
                     <th>Subject</th>
                     <th>Category</th>
                     <th>Status</th>
@@ -37,27 +38,46 @@
                 </tr>
             </thead>
             <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                            No support query tickets found matching the filter.
+                        </td>
+                    </tr>
+                }
                 @foreach (var q in Model)
                 {
                     string badgeClass = q.Status switch
                     {
-                        "Replied" => "bg-success",
-                        "In Progress" => "bg-info text-dark",
-                        "Closed" => "bg-secondary",
-                        _ => "bg-warning text-dark"
+                        "Replied" => "badge-success-solid",
+                        "In Progress" => "badge-primary-solid",
+                        "Closed" => "badge-danger-solid",
+                        _ => "badge-accent-solid"
                     };
 
                     <tr>
-                        <td><code class="fw-bold">#QRY-@q.Id.ToString("D4")</code></td>
-                        <td><strong class="text-dark">@(q.User?.FullName ?? "User")</strong><br><small class="text-muted">@(q.User?.Email)</small></td>
-                        <td>@q.Subject</td>
-                        <td><span class="badge bg-teal-subtle text-teal">@q.Category</span></td>
+                        <td><code class="fw-bold text-main">#QRY-@q.Id.ToString("D4")</code></td>
+                        <td>
+                            <strong class="text-main">@(q.User?.FullName ?? "User")</strong><br>
+                            <small class="text-muted">@(q.User?.Email)</small>
+                        </td>
+                        <td>
+                            <strong class="text-main font-heading">@q.Subject</strong>
+                            <small class="d-block text-muted text-truncate" style="max-width: 280px;">@q.Message</small>
+                        </td>
+                        <td><span class="badge badge-primary-solid">@q.Category</span></td>
                         <td><span class="badge @badgeClass">@q.Status</span></td>
-                        <td>@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
-                        <td><span class="badge bg-light text-dark border">@q.Replies.Count</span></td>
+                        <td class="text-muted">@q.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                        <td>
+                            <span class="badge bg-surface-elevated text-main border border-subtle">
+                                <i class="bi bi-chat-text-fill me-1 text-primary"></i>@q.Replies.Count
+                            </span>
+                        </td>
                         <td class="text-end">
-                            <a class="btn btn-sm btn-outline-primary rounded-pill" asp-controller="Admin" asp-action="QueryDetails" asp-route-id="@q.Id">
-                                Reply &amp; Manage
+                            <a class="btn btn-sm btn-accent-giveaid btn-pill fw-bold" asp-controller="Admin" asp-action="QueryDetails" asp-route-id="@q.Id">
+                                Reply &amp; Manage &rarr;
                             </a>
                         </td>
                     </tr>

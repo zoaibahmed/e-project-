@@ -1,6 +1,6 @@
 @model GiveAid.Models.Query
 @{
-    ViewData["Title"] = "Query Thread - #QRY-" + Model.Id.ToString("D4");
+    ViewData["Title"] = "Support Thread - #QRY-" + Model.Id.ToString("D4");
     string badgeClass = Model.Status switch
     {
         "Replied" => "badge-success-solid",
@@ -14,58 +14,65 @@
     <partial name="_Alerts" />
 
     <div class="mb-4">
-        <a class="btn btn-outline-giveaid btn-pill btn-sm mb-3" asp-controller="User" asp-action="MyQueries">&larr; Back to My Queries</a>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <a class="btn btn-outline-giveaid btn-pill btn-sm mb-3" asp-controller="User" asp-action="MyQueries">&larr; Back to Support Tickets</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom border-subtle">
             <div>
-                <span class="badge @badgeClass me-2">@Model.Status</span>
-                <span class="badge badge-primary-solid me-2">Category: @Model.Category</span>
-                <h2 class="fw-bold text-main d-inline-block mb-0 font-heading">#QRY-@Model.Id.ToString("D4"): @Model.Subject</h2>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge @badgeClass">@Model.Status</span>
+                    <span class="badge badge-primary-solid">Category: @Model.Category</span>
+                    <code class="fw-bold text-main">#QRY-@Model.Id.ToString("D4")</code>
+                </div>
+                <h2 class="fw-bold text-main mb-0 font-heading">@Model.Subject</h2>
             </div>
             <small class="text-muted"><i class="bi bi-clock me-1"></i>Submitted on @Model.CreatedAt.ToString("f")</small>
         </div>
     </div>
 
-    <!-- Original Message -->
-    <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-4">
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
-                You
+    <!-- User Question / Original Inquiry -->
+    <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle mb-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                @(string.IsNullOrEmpty(Model.User?.FirstName) ? "U" : Model.User.FirstName.Substring(0, 1))
             </div>
             <div>
-                <h6 class="fw-bold text-main mb-0">Original Message</h6>
+                <h6 class="fw-bold text-main mb-0 font-heading">Your Original Inquiry</h6>
                 <small class="text-muted">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</small>
             </div>
         </div>
-        <div class="p-3 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
+        <div class="p-4 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
             @Model.Message
         </div>
     </div>
 
-    <!-- Admin Replies List -->
-    <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-reply-all-fill text-primary me-2"></i>Admin Responses (@Model.Replies.Count)</h4>
+    <!-- Admin Responses Timeline -->
+    <h4 class="fw-bold text-main mb-3 font-heading"><i class="bi bi-reply-all-fill text-primary me-2"></i>Executive Support Responses (@Model.Replies.Count)</h4>
 
     @if (!Model.Replies.Any())
     {
-        <div class="bg-surface p-5 rounded-4 text-center text-muted border border-subtle">
-            <i class="bi bi-hourglass-split fs-2 text-warning d-block mb-2"></i>
-            <p class="mb-0">Our administrative support desk is reviewing your ticket. Replies will appear here as soon as an agent is assigned.</p>
+        <div class="bg-surface p-5 rounded-4 text-center text-muted border border-subtle shadow-sm">
+            <i class="bi bi-hourglass-split fs-1 text-warning d-block mb-2"></i>
+            <h5 class="fw-bold text-main mb-1">Inquiry Under Review</h5>
+            <p class="small text-muted mb-0" style="max-width: 500px; margin: 0 auto;">Our administrative desk has received your ticket. An official reply will be posted here and emailed to your account as soon as an administrator takes ownership.</p>
         </div>
     }
     else
     {
         @foreach (var r in Model.Replies.OrderBy(r => r.RepliedAt))
         {
-            <div class="bg-surface p-4 rounded-4 shadow-sm border border-subtle mb-3 border-start border-4 border-primary">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                        <i class="bi bi-shield-check text-warning"></i>
+            <div class="bg-surface p-4 p-md-5 rounded-4 shadow-sm border border-subtle mb-3 border-start border-4 border-primary">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <i class="bi bi-shield-check text-warning fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-primary font-heading">Give-AID Executive Support Desk</h6>
+                            <small class="text-muted">Administrator Response &bull; @(r.AdminUser?.FullName ?? "Admin Staff")</small>
+                        </div>
                     </div>
-                    <div>
-                        <h6 class="fw-bold mb-0 text-primary">Give-AID Administrative Desk</h6>
-                        <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
-                    </div>
+                    <small class="text-muted">@r.RepliedAt.ToString("MMM dd, yyyy HH:mm")</small>
                 </div>
-                <div class="p-3 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
+                <div class="p-4 bg-surface-elevated rounded-3 text-main leading-relaxed border border-subtle">
                     @r.ReplyMessage
                 </div>
             </div>

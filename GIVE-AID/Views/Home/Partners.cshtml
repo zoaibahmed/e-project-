@@ -26,7 +26,7 @@
         @foreach (var partner in Model)
         {
             <div class="col-lg-4 col-md-6">
-                <div class="giveaid-card-luxury p-4 text-center h-100 d-flex flex-column">
+                <div class="giveaid-card-luxury card-tiltable p-4 text-center h-100 d-flex flex-column">
                     <div class="p-4 bg-surface-elevated rounded-3 mb-3 d-flex align-items-center justify-content-center border border-subtle" style="height: 120px;">
                         <img src="@(string.IsNullOrEmpty(partner.LogoPath) ? "/images/placeholder.svg" : partner.LogoPath)" onerror="this.onerror=null; this.src='/images/placeholder.svg';" alt="@partner.Name" class="img-fluid" style="max-height: 75px; object-fit: contain;">
                     </div>
@@ -37,7 +37,7 @@
                     <p class="card-desc-luxury mb-4 leading-relaxed">@partner.Description</p>
                     @if (!string.IsNullOrEmpty(partner.WebsiteUrl))
                     {
-                        <a href="@partner.WebsiteUrl" target="_blank" class="btn btn-outline-giveaid btn-pill btn-sm mt-auto align-self-center">
+                        <a href="@partner.WebsiteUrl" target="_blank" class="btn btn-outline-giveaid btn-pill btn-sm mt-auto align-self-center fw-bold">
                             <i class="bi bi-box-arrow-up-right me-1"></i> Visit Partner Site
                         </a>
                     }

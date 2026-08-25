@@ -1,0 +1,278 @@
+@model List<GiveAid.ViewModels.AdminChatUserViewModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Live Chat Desk - Admin";
+    var activeUser = (GiveAid.Models.ApplicationUser?)ViewBag.ActiveUser;
+    string activeUserId = (string)ViewBag.ActiveUserId;
+    var adminUser = (GiveAid.Models.ApplicationUser)ViewBag.AdminUser;
+    var activeConversation = (List<GiveAid.Models.ChatMessage>)ViewBag.ActiveConversation;
+}
+
+<div class="container-fluid px-0">
+    <div class="bg-surface rounded-4 shadow-sm border border-subtle overflow-hidden d-flex flex-column" style="height: calc(100vh - 120px); min-height: 580px;">
+        <div class="row g-0 h-100 flex-grow-1">
+            
+            <!-- LEFT SIDEBAR: Active User Threads -->
+            <div class="col-lg-4 col-md-5 border-end border-subtle d-flex flex-column h-100 bg-surface-elevated">
+                <!-- Search & Header -->
+                <div class="p-3 border-bottom border-subtle">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h5 class="mb-0 fw-bold text-main font-heading d-flex align-items-center gap-2">
+                            <i class="bi bi-chat-left-text-fill text-primary"></i> Live Chat Desk
+                        </h5>
+                        <span class="badge bg-teal-subtle text-teal rounded-pill font-monospace" style="font-size: 11px;">
+                            @(Model?.Count ?? 0) Users
+                        </span>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-surface border-subtle"><i class="bi bi-search"></i></span>
+                        <input type="text" id="threadSearchInput" class="form-control bg-surface border-subtle" placeholder="Search by name or email...">
+                    </div>
+                </div>
+
+                <!-- Thread List -->
+                <div class="flex-grow-1 overflow-y-auto" id="threadsListContainer">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var thread in Model)
+                        {
+                            bool isActive = thread.UserId == activeUserId;
+                            <a asp-action="Chat" asp-route-userId="@thread.UserId" 
+                               class="d-flex align-items-center gap-3 p-3 border-bottom border-subtle text-decoration-none transition-all user-thread-item @(isActive ? "bg-primary-subtle border-start border-primary border-4" : "hover-surface")"
+                               data-name="@thread.UserName.ToLower()" 
+                               data-email="@thread.UserEmail.ToLower()">
+                                <div class="position-relative">
+                                    <div class="rounded-circle @(isActive ? "bg-primary text-white" : "bg-secondary text-white") d-flex align-items-center justify-content-center shadow-xs" style="width: 42px; height: 42px; font-weight: 700;">
+                                        @(string.IsNullOrEmpty(thread.UserName) ? "U" : thread.UserName.Substring(0, 1).ToUpper())
+                                    </div>
+                                    @if (thread.UnreadCount > 0)
+                                    {
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" style="font-size: 10px;">
+                                            @thread.UnreadCount
+                                        </span>
+                                    }
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <h6 class="mb-0 fw-bold text-main text-truncate" style="font-size: 14px;">@thread.UserName</h6>
+                                        <span class="small text-muted" style="font-size: 10.5px;">@thread.LastMessageTime</span>
+                                    </div>
+                                    <p class="mb-0 small text-muted text-truncate" style="font-size: 12px;">@thread.LastMessage</p>
+                                </div>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-inbox display-6 d-block mb-2 opacity-50"></i>
+                            <p class="small mb-0">No active user chats yet.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Active Conversation Stream -->
+            <div class="col-lg-8 col-md-7 d-flex flex-column h-100 bg-surface">
+                @if (activeUser != null)
+                {
+                    <!-- Active User Top Bar -->
+                    <div class="p-3 px-4 border-bottom border-subtle d-flex align-items-center justify-content-between bg-surface-elevated">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px; font-weight: 700;">
+                                @(activeUser.FirstName.Length > 0 ? activeUser.FirstName.Substring(0, 1).ToUpper() : "U")
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-main font-heading">@activeUser.FullName</h6>
+                                <span class="small text-muted d-block" style="font-size: 12px;">@activeUser.Email &bull; @(activeUser.City ?? "Donor")</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 font-monospace" style="font-size: 11px;">
+                                <i class="bi bi-dot"></i> Live Conversation
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages Stream -->
+                    <div class="p-4 flex-grow-1 overflow-y-auto" id="adminChatStream" style="background: var(--bg-surface);">
+                        <div class="d-flex flex-column gap-3" id="adminMessagesContainer">
+                            @if (activeConversation != null && activeConversation.Any())
+                            {
+                                @foreach (var msg in activeConversation)
+                                {
+                                    bool isMe = msg.SenderId == adminUser.Id;
+                                    <div class="d-flex @(isMe ? "justify-content-end" : "justify-content-start")">
+                                        <div class="d-flex gap-2 max-w-75 @(isMe ? "flex-row-reverse" : "flex-row")" style="max-width: 75%;">
+                                            <div class="rounded-circle @(isMe ? "bg-primary text-white" : "bg-teal text-white") d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-size: 13px; font-weight: bold;">
+                                                @(isMe ? "A" : (msg.Sender != null && msg.Sender.FirstName.Length > 0 ? msg.Sender.FirstName.Substring(0, 1) : "U"))
+                                            </div>
+                                            <div>
+                                                <div class="p-3 rounded-4 shadow-xs @(isMe ? "bg-primary text-white" : "bg-surface-elevated text-main border border-subtle")" style="border-radius: @(isMe ? "18px 18px 4px 18px" : "18px 18px 18px 4px");">
+                                                    <p class="mb-0 small" style="white-space: pre-wrap; line-height: 1.5;">@msg.Message</p>
+                                                </div>
+                                                <div class="small text-muted mt-1 px-1 @(isMe ? "text-end" : "text-start")" style="font-size: 10.5px;">
+                                                    <span>@msg.SentAt.ToString("hh:mm tt")</span>
+                                                    @if (isMe)
+                                                    {
+                                                        <i class="bi bi-check2-all ms-1 @(msg.IsRead ? "text-primary" : "text-muted")"></i>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-center text-muted py-5" id="noAdminMessages">
+                                    <i class="bi bi-chat-left-dots text-primary display-5 d-block mb-3 opacity-50"></i>
+                                    <h6 class="fw-semibold">No messages yet with @activeUser.FirstName</h6>
+                                    <p class="small text-muted mb-0">Type below to send a direct message to this user.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Form -->
+                    <div class="p-3 px-4 border-top border-subtle bg-surface-elevated">
+                        <form id="adminChatForm" class="d-flex align-items-center gap-2">
+                            <input type="text" 
+                                   id="adminChatInput" 
+                                   class="form-control rounded-pill py-2 px-3 border-subtle" 
+                                   placeholder="Reply directly to @activeUser.FirstName..." 
+                                   autocomplete="off" 
+                                   required />
+                            <button type="submit" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px;">
+                                <i class="bi bi-send-fill fs-6"></i>
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted p-5">
+                        <i class="bi bi-chat-square-dots display-3 mb-3 text-primary opacity-50"></i>
+                        <h5>No Conversation Selected</h5>
+                        <p class="small text-muted">Select a user from the left sidebar to start chatting in real-time.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            'use strict';
+            const activeUserId = '@activeUserId';
+            const stream = document.getElementById('adminChatStream');
+            const container = document.getElementById('adminMessagesContainer');
+            const input = document.getElementById('adminChatInput');
+            const form = document.getElementById('adminChatForm');
+            const noMsg = document.getElementById('noAdminMessages');
+            const searchInput = document.getElementById('threadSearchInput');
+
+            function scrollToBottom() {
+                if (stream) stream.scrollTop = stream.scrollHeight;
+            }
+            scrollToBottom();
+
+            // Thread Search Filter
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const q = this.value.toLowerCase().trim();
+                    document.querySelectorAll('.user-thread-item').forEach(item => {
+                        const name = item.getAttribute('data-name') || '';
+                        const email = item.getAttribute('data-email') || '';
+                        if (name.includes(q) || email.includes(q)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            }
+
+            // Submit Admin Reply
+            if (form && input && activeUserId) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const text = input.value.trim();
+                    if (!text) return;
+
+                    input.value = '';
+                    if (noMsg) noMsg.style.display = 'none';
+
+                    appendMessage(text, true, 'Just now');
+                    scrollToBottom();
+
+                    try {
+                        const response = await fetch('/api/chat/send', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                receiverId: activeUserId,
+                                message: text
+                            })
+                        });
+                        const res = await response.json();
+                        if (!res.success) console.error('Failed to send:', res.message);
+                    } catch (err) {
+                        console.error('Network error:', err);
+                    }
+                });
+            }
+
+            function appendMessage(text, isMe, time) {
+                const wrapper = document.createElement('div');
+                wrapper.className = `d-flex ${isMe ? 'justify-content-end' : 'justify-content-start'}`;
+                wrapper.innerHTML = `
+                    <div class="d-flex gap-2 max-w-75 ${isMe ? 'flex-row-reverse' : 'flex-row'}" style="max-width: 75%;">
+                        <div class="rounded-circle ${isMe ? 'bg-primary text-white' : 'bg-teal text-white'} d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-size: 13px; font-weight: bold;">
+                            ${isMe ? 'A' : 'U'}
+                        </div>
+                        <div>
+                            <div class="p-3 rounded-4 shadow-xs ${isMe ? 'bg-primary text-white' : 'bg-surface-elevated text-main border border-subtle'}" style="border-radius: ${isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px'};">
+                                <p class="mb-0 small" style="white-space: pre-wrap; line-height: 1.5;">${escapeHtml(text)}</p>
+                            </div>
+                            <div class="small text-muted mt-1 px-1 ${isMe ? 'text-end' : 'text-start'}" style="font-size: 10.5px;">
+                                <span>${time}</span>
+                                ${isMe ? '<i class="bi bi-check2 ms-1 text-muted"></i>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.innerText = text;
+                return div.innerHTML;
+            }
+
+            // Real-time polling for user replies (every 3 seconds)
+            if (activeUserId) {
+                let lastMessageCount = @(activeConversation?.Count ?? 0);
+                setInterval(async () => {
+                    try {
+                        const res = await fetch(`/api/chat/conversation?otherUserId=${activeUserId}`);
+                        const data = await res.json();
+                        if (data.success && data.messages) {
+                            if (data.messages.length > lastMessageCount) {
+                                container.innerHTML = '';
+                                data.messages.forEach(m => {
+                                    appendMessage(m.message, m.isMe, m.sentAt);
+                                });
+                                lastMessageCount = data.messages.length;
+                                scrollToBottom();
+                            }
+                        }
+                    } catch (e) {}
+                }, 3000);
+            }
+        })();
+    </script>
+}

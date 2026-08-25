@@ -12,9 +12,11 @@ namespace GiveAid.ViewModels
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
 
-        [Display(Name = "Remember Me")]
+        [Display(Name = "Remember this device")]
         public bool RememberMe { get; set; } = false;
 
         public string? ReturnUrl { get; set; }
+
+        public string? CaptchaToken { get; set; }
     }
 }
